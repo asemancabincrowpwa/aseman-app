@@ -1,0 +1,1 @@
+{"rewrites": [{"source": "/awc/:path*", "destination": "https://aviationweather.gov/api/data/:path*"}]}
