@@ -109,4 +109,18 @@ if(!installed&&/iphone|ipad|ipod/i.test(navigator.userAgent))setTimeout(()=>IOS.
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.ready.then(()=>{if(localStorage.getItem('offok'))return;localStorage.setItem('offok','1');
  const d=document.createElement('div');d.id='offok';d.textContent=L('✓ برنامه برای استفاده‌ی آفلاین ذخیره شد','✓ Saved for offline use');d.style.cssText='position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);z-index:98;background:#127a4b;color:#fff;border-radius:14px;padding:12px;text-align:center';document.body.appendChild(d);setTimeout(()=>d.remove(),5000)});
 loadDocs().then(()=>{if(['home','lib','set'].includes(stack[stack.length-1]))re()});
+/* ---------- phone back button: keep one browser history entry for every page or window that is open ---------- */
+let pushed=0;
+/* mark the airplane-mode reminder so that Back can close it */
+const ask=window.askOffline;if(ask)askOffline=function(){ask();const n=$('#o_n');if(n)n.closest('div[style*="z-index"]').classList.add('offpop')};
+const OVER='.sheet,#jcal,#pdfv,#hlp,.offpop',depth=()=>stack.length-1+document.querySelectorAll(OVER).length;
+document.addEventListener('click',()=>setTimeout(()=>{while(pushed<depth())history.pushState({n:++pushed},'')},0),true);
+function closeTop(){
+ const o=document.querySelector('.offpop');if(o){o.querySelector('#o_n').click();o.remove();return true}
+ const sh=document.querySelector('.sheet');if(sh){sh.remove();return true}
+ const c=$('#jcal');if(c){c.remove();return true}
+ const v=document.querySelector('#pdfv [data-a=x]');if(v){v.click();return true}
+ return !!(window.onBack&&onBack());
+}
+window.addEventListener('popstate',()=>{if(pushed>0)pushed--;if(!closeTop()&&pushed>0)history.back()});
 })();

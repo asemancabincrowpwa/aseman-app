@@ -9,7 +9,7 @@ const tx=async(mode,fn)=>{const d=await db();return new Promise((res,rej)=>{cons
 const IOS=window.IOS={L,get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k))};
 /* ---- bottom sheet: every share needs a fresh tap on iPhone ---- */
 IOS.sheet=function(title,buttons){
- const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:flex-end';
+ const d=document.createElement('div');d.className='sheet';d.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:flex-end';
  const c=document.createElement('div');c.style.cssText='width:100%;background:var(--bg2);color:var(--tx);border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 16px)';
  const h=document.createElement('p');h.style.cssText='margin:0 0 12px;line-height:1.9;text-align:center;word-break:break-word';h.textContent=title;if(/\.pdf$/.test(title))h.dir='ltr';c.appendChild(h);
  buttons.concat([[L('بستن','Close'),()=>{},true]]).forEach(([label,fn,close])=>{const b=document.createElement('button');b.className='btn '+(close?'g':'w');b.style.cssText='width:100%;margin-top:8px';b.textContent=label;b.onclick=()=>{fn(b);if(close!==false)d.remove()};c.appendChild(b)});
