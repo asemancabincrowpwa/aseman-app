@@ -88,6 +88,8 @@ PAGES.pax=()=>{const card=(k,n,id,c,label)=>`<button onclick="paxKey('${k}')" st
 {const i=DEF.indexOf('alarm');if(i>=0)DEF.splice(i,1);delete HP.alarm}
 /* Portal and ACMS 1 trade places (also once in an order the person has already arranged) */
 {const sw=a=>{const i=a.indexOf('portal'),j=a.indexOf('acms1');if(i>=0&&j>=0){a[i]='acms1';a[j]='portal'}};sw(DEF);tileOrder();if(!S.swapP){if(S.order)sw(S.order);S.swapP=1;save()}}
+/* web app: a single ACMS tile */
+{const i=DEF.indexOf('acms2');if(i>=0)DEF.splice(i,1);TL.acms1[2]='Login';T.acms1={fa:'ACMS',en:'ACMS',ar:'ACMS'}}
 TL.pax[2]='Adult · Infant';TL.alarm[2]='Shortcuts · +5 · +10';
 /* ---------- reports: print and e-mail both go through the share sheet ---------- */
 /* airplane-mode reminder: a web app cannot open the phone settings */
