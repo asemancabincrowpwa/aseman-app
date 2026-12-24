@@ -53,16 +53,21 @@ window.Android={
  saveBackup:(json,name)=>{const f=new File([json],name,{type:'application/json'});IOS.share(f)},
  pickBackup:()=>IOS.pick('',async f=>window.importBackup&&importBackup(await f.text())),
  pickText:tag=>IOS.pick('',async f=>window.onPickedText&&onPickedText(tag,await f.text())),
+ /* first copy the recipient, only then the send / print button appears */
  emailPdf:(to,subj,body,b64,fn)=>{
+  if(!to){alert(L('ابتدا ایمیل گیرنده را بالای صفحه‌ی گزارش‌نویسی وارد کنید.','First enter the recipient email at the top of the Reports page.'));return}
   const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   const file=new File([u],fn,{type:'application/pdf'});
-  const b=[[L('ارسال / چاپ PDF','Send / print PDF'),()=>IOS.share(file)]];
-  if(to&&to!='-')b.push([L('کپی ایمیل گیرنده: ','Copy recipient: ')+to,el=>{navigator.clipboard&&navigator.clipboard.writeText(to);el.textContent=L('کپی شد ✓','Copied ✓')},false]);
-  IOS.sheet(fn,b);
+  IOS.sheet(fn,[[L('کپی ایمیل گیرنده: ','Copy recipient: ')+to,async btn=>{
+   try{await navigator.clipboard.writeText(to)}catch(e){const i=document.createElement('textarea');i.value=to;document.body.appendChild(i);i.select();document.execCommand('copy');i.remove()}
+   btn.textContent=L('ارسال / چاپ PDF','Send / print PDF');btn.onclick=()=>{IOS.share(file);btn.closest('.sheet').remove()};
+  },false]]);
  }
 };
 /* ---- weather: aviationweather.gov blocks direct browser requests, so go through the host's /awc proxy ---- */
 const F=window.fetch.bind(window),AWC='https://aviationweather.gov/api/data/';
+/* keep the browser's install offer until the app is ready to show it */
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();IOS.prompt=e;window.dispatchEvent(new Event('can-install'))});
 window.fetch=(u,o)=>{if(typeof u=='string'&&u.startsWith(AWC))return F('awc/'+u.slice(AWC.length),o).then(r=>r.ok?r:F(u,o));return F(u,o)};
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();

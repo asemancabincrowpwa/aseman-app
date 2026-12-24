@@ -160,25 +160,23 @@ window.setU=(k,v)=>{S.u[k]=v;save();render()};
 window.setUt=v=>setU('t',v);window.setUw=v=>setU('w',v);window.setUd=v=>setU('d',v);window.setUe=v=>setU('e',v);
 function Settings(){
  const fa=S.ui=='fa';
- const helpAcc=Object.keys(HP).filter(k=>k!='docs').map(k=>`<details style="margin-bottom:8px"><summary style="padding:12px;border-radius:12px;background:var(--cd);border:1px solid var(--bd);cursor:pointer;font-weight:600">${HP[k].title[S.ui]||HP[k].title.en}</summary><div style="padding:10px 6px;font-size:13.5px;line-height:2;color:var(--mt)">${HP[k][S.ui]||HP[k].en}</div></details>`).join('');
+ const seg=(label,arr,cur,fn)=>`<div class="urow"><span>${label}</span><div class="seg">${arr.map(a=>`<button class="${cur==a[0]?'on':''}" onclick="${fn}('${a[0]}')">${a[1]}</button>`).join('')}</div></div>`;
+ const helpAcc=Object.keys(HP).filter(k=>k!='docs').map(k=>`<details class="fold in"><summary>${HP[k].title[S.ui]||HP[k].title.en}</summary><div class="htxt">${HP[k][S.ui]||HP[k].en}</div></details>`).join('');
+ const ic={wa:'<path d="M5 19l1.3-3.6A7.5 7.5 0 1 1 9 18z"/><path d="M9.5 9.5c.3 2.5 2.5 4.7 5 5"/>',tg:'<path d="M21 4L3 11l6 2.5L11 20l3.5-4.5 4.5 3z"/><path d="M9 13.5L21 4"/>',bl:'<path d="M12 3.5a8.5 8.5 0 1 1-6.5 14L4 20.5V12a8.5 8.5 0 0 1 8-8.5z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/>'};
+ const contact=(k,color,label,url)=>`<button class="contact" onclick="openLink('${url}')"><i style="background:${color}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg></i>${label}</button>`;
  return hdr(t('set'))+`
  <h3 class="s">${t('lang')}</h3>${chips([['en','English'],['fa','فارسی']],S.ui,'setUi')}
  <h3 class="s">${t('theme')}</h3>${chips([['light',t('light')],['dark',t('dark')],['auto',fa?'سیستم':'System']],S.theme,'setTheme')}
  <h3 class="s">${t('color')}</h3><div class="row">${COLORS.map(c=>`<div class="sw ${S.acc==c?'on':''}" style="background:${c}" onclick="S.acc='${c}';save();render()"></div>`).join('')}</div>
- <h3 class="s">${t('units')}</h3><div class="card"><label>${t('ut')}</label>${chips([['c','°C'],['f','°F']],S.u.t,'setUt')}<div style="height:8px"></div>
- <label>${t('uw')}</label>${chips([['kmh','km/h'],['kt','kt'],['ms','m/s'],['mph','mph']],S.u.w,'setUw')}<div style="height:8px"></div>
- <label>${t('ud')}</label>${chips([['km','km'],['nm','NM'],['mi','mi']],S.u.d,'setUd')}<div style="height:8px"></div>
- <label>${t('ue')}</label>${chips([['ft','ft'],['m','m']],S.u.e,'setUe')}</div>
- <h3 class="s">${t('size')}: <span id="fss">${S.fs}</span></h3><input type="range" min="14" max="36" step="2" value="${S.fs}" oninput="S.fs=+this.value;save();$('#fss').textContent=S.fs">
- <h3 class="s">${S.ui=='fa'?'گزارش‌ها':'Reports'}</h3><div class="card">
- <label>${t('em')}</label><input type="email" dir="ltr" value="${S.email}" oninput="S.email=this.value;save()"></div>
- <div class="row" style="margin-top:6px"><button class="chip ${S.awake?'on':''}" onclick="S.awake=!S.awake;save();render()">${t('awake')}</button></div>
- <h3 class="s">${t('forget')}</h3><div class="row"><button class="chip" onclick="A.forgetAcms&&A.forgetAcms(1);alert('OK')">ACMS 1</button><button class="chip" onclick="A.forgetAcms&&A.forgetAcms(2);alert('OK')">ACMS 2</button><button class="chip" onclick="A.forgetAcms&&A.forgetAcms(3);alert('OK')">${fa?'پورتال':'Portal'}</button></div>
- ${window.docsCfg?docsCfg():''}${window.annCfg?annCfg():''}
+ <div class="row" style="margin-top:14px"><button class="chip ${S.awake?'on':''}" onclick="S.awake=!S.awake;save();render()">${t('awake')}</button></div>
+ <h3 class="s">${t('units')}</h3><div class="card units">${seg(t('ut'),[['c','°C'],['f','°F']],S.u.t,'setUt')}${seg(t('uw'),[['kmh','km/h'],['kt','kt'],['ms','m/s'],['mph','mph']],S.u.w,'setUw')}${seg(t('ud'),[['km','km'],['nm','NM'],['mi','mi']],S.u.d,'setUd')}${seg(t('ue'),[['ft','ft'],['m','m']],S.u.e,'setUe')}</div>
+ ${window.IOS?'':`<h3 class="s">${t('forget')}</h3><div class="row"><button class="chip" onclick="A.forgetAcms&&A.forgetAcms(1);alert('OK')">ACMS 1</button><button class="chip" onclick="A.forgetAcms&&A.forgetAcms(2);alert('OK')">ACMS 2</button><button class="chip" onclick="A.forgetAcms&&A.forgetAcms(3);alert('OK')">${fa?'پورتال':'Portal'}</button></div>`}
+ ${window.annCfg?annCfg():''}
  <h3 class="s">${fa?'پشتیبان‌گیری و بازیابی':'Backup & restore'}</h3><div class="card" style="font-size:12.5px;line-height:1.9;color:var(--mt)">${HP.set.bk[S.ui]||HP.set.bk.en}</div><div class="row"><button class="btn g" onclick="exportBackup()">${fa?'ذخیره / ارسال بکاپ':'Save / share backup'}</button><button class="btn g" onclick="A.pickBackup&&A.pickBackup()">${fa?'بازیابی از فایل':'Restore from file'}</button></div>
- <h3 class="s">${t('help')}</h3>${helpAcc}
- <h3 class="s">${t('about')}</h3><div class="card" style="font-size:14px;line-height:2.1"><b>Aseman Cabin Crew</b><br>${t('ver')} ${APP_VER}<br>${fa?'طرح و اجرا: کاظم فرج‌الهی':'Design &amp; Implementation: Kazem Farajollahi'}<br><span style="color:var(--mt);font-size:12px">${fa?'© کلیه حقوق محفوظ است.':'© All rights reserved.'}</span></div>
- <button class="btn w" style="background:#ff5d73;margin-top:14px" onclick="A.exit?A.exit():window.close()">${t('exit')}</button>`;
+ <details class="fold" style="margin-top:14px"><summary>${t('help')}</summary>${helpAcc}</details>
+ <h3 class="s">${t('about')}</h3><div class="card" style="font-size:14px;line-height:2.1"><b>Aseman Cabin Crew</b><br>${t('ver')} ${APP_VER}<br>${fa?'طرح و اجرا: کاظم فرج‌الهی':'Design &amp; Implementation: Kazem Farajollahi'}<br><span style="color:var(--mt);font-size:12px">${fa?'© کلیه حقوق محفوظ است.':'© All rights reserved.'}</span>
+ <div class="contacts">${contact('wa','#1faa53',fa?'واتساپ':'WhatsApp','https://wa.me/ka_farajollahi')}${contact('tg','#2694d8',fa?'تلگرام':'Telegram','https://t.me/Ka_Farajollahi')}${contact('bl','#12a594',fa?'بله':'Bale','https://ble.ir/ka_farajollahi')}</div></div>
+ ${window.IOS?'':`<button class="btn w" style="background:#ff5d73;margin-top:14px" onclick="A.exit?A.exit():window.close()">${t('exit')}</button>`}`;
 }
 window.setUi=v=>{S.ui=v;save();render()};window.setTheme=v=>{S.theme=v;save();render()};
 window.addEventListener('load',()=>{

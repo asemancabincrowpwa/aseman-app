@@ -56,7 +56,7 @@ window.buildBrief=async function(refresh){
  const a=findAp($('#bf').value),b=findAp($('#bt').value),out=$('#bout');
  if(!a||!b){out.innerHTML=`<div class="card">${tb('nf')}</div>`;return}
  S.flight={f:a[0],t:b[0],n:''};save();
- flSetRoute(a[0],b[0]);const RR=RTE(a,b),km=RR.km,nm=km/1.852,mins=FL.dur||Math.round(25+nm/7.4),hh=Math.floor(mins/60),mn=mins%60,hd=Math.round(bearing(a,b));
+ flSetRoute(a[0],b[0]);const RR=RTE(a,b),km=RR.km,nm=km/1.852,mins=Math.round(25+nm/7.4),hh=Math.floor(mins/60),mn=mins%60,hd=Math.round(bearing(a,b));
  const tza=tzlookup(a[5],a[6]),tzb=tzlookup(b[5],b[6]),now=new Date(),oa=offMin(tza,now),ob=offMin(tzb,now);
  const pts=RR.pts;const seen=[];pts.forEach(p=>{const id=countryAt(p[0],p[1]);if(id&&seen[seen.length-1]!==id&&!seen.includes(id))seen.push(id)});
  const nmOf=id=>{const c=CTN[id];return c?c[1][{fa:2,en:1}[S.ui]||1]:''};

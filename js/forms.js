@@ -83,7 +83,7 @@ function formHTML(k,v,mode,logo){
  ${F.sig?`<div class="sg">${F.sig.map(s=>`<div>${s}</div>`).join('')}</div>`:''}<div class="ff">${F.ft}</div></div>`;
 }
 PAGES.rep=function(){
- return hdr(t('rep'))+`<h3 class="s">${tf('sel')}</h3>`+['cab','csr','hf'].map(k=>`<div class="li" onclick="go('repf','${k}')"><div style="flex:1;direction:ltr;text-align:left"><b>${FORMS[k].t}</b><br><small style="color:var(--mt)" dir="rtl">${FORMS[k].fa}</small></div>${ld(fvKey(k),null)?'<em>●</em>':''}</div>`).join('');
+ return hdr(t('rep'))+`<div class="card" style="padding:10px 14px"><label>${t('em')}</label><input type="email" dir="ltr" value="${esc(S.email||'')}" oninput="S.email=this.value.trim();save()"></div><h3 class="s">${tf('sel')}</h3>`+['cab','csr','hf'].map(k=>`<div class="li" onclick="go('repf','${k}')"><div style="flex:1;direction:ltr;text-align:left"><b>${FORMS[k].t}</b><br><small style="color:var(--mt)" dir="rtl">${FORMS[k].fa}</small></div>${ld(fvKey(k),null)?'<em>●</em>':''}</div>`).join('');
 };
 PAGES.repf=function(k){
  FK=k;FV=ld(fvKey(k),null);
@@ -92,7 +92,7 @@ PAGES.repf=function(k){
   FORMS[k].f.forEach(d=>{if(d[3]=='d'&&/^\d{4}-/.test(FV[d[0]]||''))FV[d[0]]=''});
   return hdr(FORMS[k].t)+`<div class="card" style="padding:10px"><div id="fe">${formHTML(k,FV,'edit')}</div></div>
  <p style="color:var(--mt);font-size:12px;margin:4px 4px 12px">${tf('sv')}</p>
- <div class="row"><button class="btn" style="flex:1" onclick="repPrint()">${tf('prt')}</button><button class="btn" style="flex:1;background:#19c37d" onclick="repMail()">${tf('mail')}</button><button class="btn g" onclick="repClear()">${tf('clr')}</button></div>`;
+ <div class="row"><button class="btn" style="flex:1" onclick="repMail()">${LL('چاپ / ارسال','Print / send')}</button><button class="btn g" onclick="repClear()">${tf('clr')}</button></div>`;
 };
 AFTER.repf=function(k){
  document.querySelectorAll('#fe textarea').forEach(agr);document.querySelectorAll('#fe textarea').forEach(e=>agr(e));
@@ -114,5 +114,5 @@ async function repMail(){
    fn=`${who} - ${g2j(now.getFullYear(),now.getMonth()+1,now.getDate()).map(z2).join('-')}.pdf`;
   const subj=`[${F.t}] ${FV.flt||''} ${FV.route||''} ${jShow(FV.date||FV.dor)}`.trim();
  let pdf;try{pdf=await repPDF(doc)}catch(e){alert(LL('ساخت PDF ناموفق بود.','Could not create the PDF.'));return}
- if(A.emailPdf){A.emailPdf(S.email,subj,txt,pdf,fn);alert(tf('sent'))}else{const l=document.createElement('a');l.href='data:application/pdf;base64,'+pdf;l.download=fn;l.click()}
+ repSend(S.email,subj,txt,pdf,fn);
 }
