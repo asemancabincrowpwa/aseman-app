@@ -26,14 +26,19 @@ const doWake=async()=>{try{if(wantWake&&!wake&&navigator.wakeLock){wake=await na
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)doWake()});
 /* ---- compass ---- */
 let compOn=false,decl=0;
-const onOri=e=>{if(typeof e.webkitCompassHeading!='number')return;window.onHeading&&onHeading(Math.round((e.webkitCompassHeading+decl+360)%360))};
-function listen(){window.addEventListener('deviceorientation',onOri)}
+/* iPhone gives webkitCompassHeading; Android gives an "absolute" alpha, counted anticlockwise from north */
+const onOri=e=>{let h=null;
+ if(typeof e.webkitCompassHeading=='number')h=e.webkitCompassHeading;
+ else if(e.absolute&&typeof e.alpha=='number')h=360-e.alpha+((screen.orientation&&screen.orientation.angle)||0);
+ if(h!==null&&window.onHeading)onHeading(Math.round((h+decl+720)%360))};
+const EVS=['deviceorientation','deviceorientationabsolute'];
+function listen(){EVS.forEach(n=>window.addEventListener(n,onOri))}
 function compass(on){
  if(on==compOn)return;compOn=on;
- if(!on){window.removeEventListener('deviceorientation',onOri);return}
+ if(!on){EVS.forEach(n=>window.removeEventListener(n,onOri));return}
  try{const c=JSON.parse(localStorage.getItem('s')||'{}').city;decl=!c||(c.lat>24&&c.lat<40&&c.lon>44&&c.lon<64)?5:0}catch(e){decl=5}
  const D=window.DeviceOrientationEvent;
- if(D&&D.requestPermission)D.requestPermission().then(r=>{if(r=='granted'&&compOn)listen();else compOn=false}).catch(()=>{compOn=false});else listen();
+ if(D&&D.requestPermission)D.requestPermission().then(r=>{if(!compOn)return;if(r=='denied')compOn=false;else listen()}).catch(()=>{if(compOn)listen()});else listen();
 }
 window.Android={
  openSite:p=>window.open(p==3?PORTAL:ACMS,'_blank'),
