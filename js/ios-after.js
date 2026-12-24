@@ -101,7 +101,7 @@ AFTER.set=function(a){setAfter&&setAfter(a);
  rm(document.querySelector('[onclick*="A.exit"]'));
  const u=$('#annurl');if(u){let n=u;const par=u.parentNode,kids=[...par.children],i=kids.indexOf(u);kids.slice(Math.max(0,i-1),i+2).forEach(rm)}
 };
-HP.set.bk={fa:'داده‌ها فقط روی همین آیفون هستند. گاهی بکاپ بگیرید و در Files یا Drive نگه دارید. بکاپ نسخه‌ی اندروید هم اینجا بازیابی می‌شود. فایل‌های PDF در بکاپ نیستند.',en:'Data stays on this iPhone only. Back up now and then to Files or Drive. Android backups restore here too. PDF files are not included.'};
+HP.set.bk={fa:'داده‌ها فقط روی همین گوشی هستند. گاهی بکاپ بگیرید و در Files یا Drive نگه دارید. فایل‌های PDF در بکاپ نیستند.',en:'Data stays on this phone only. Back up now and then to Files or Drive. PDF files are not included.'};
 H('alarm',['ساعت را تعیین کنید؛ سه آلارم (همان ساعت، 5 و 10 دقیقه بعد) از طریق Shortcuts ساخته می‌شود.','پس از تنظیم، برنامه‌ی Clock را بررسی کنید.','آلارم‌های قبلی را در Clock پاک کنید.'],['Set a time; three alarms (on time, +5, +10) are made through Shortcuts.','Check the Clock app afterwards.','Delete old alarms in Clock.']);
 H('pax',['روی «بزرگسال» یا «نوزاد» بزنید تا شمرده شود.','«برگشت» آخرین شمارش را لغو و «صفر کردن» همه را پاک می‌کند.'],['Tap Adults or Infants to count.','Undo cancels the last count; Reset clears all.']);
 H('rep',['فرم را پر کنید؛ خودکار ذخیره می‌شود.','تاریخ را از تقویم شمسی انتخاب کنید.','PDF ساخته می‌شود؛ با «ارسال / چاپ» آن را در Mail ضمیمه یا چاپ کنید.','ایمیل گیرنده را کپی و در Mail جای‌گذاری کنید.'],['Fill the form; it saves automatically.','Pick dates from the Shamsi calendar.','A PDF is made; use “Send / print” to mail or print it.','Copy the recipient and paste it in Mail.']);
