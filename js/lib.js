@@ -17,7 +17,7 @@ PAGES.lib=function(){
  b.sort((x,y)=>LSORT=='title'?x.title.localeCompare(y.title):LSORT=='added'?y.added-x.added:((y.last||0)-(x.last||0))||(y.added-x.added));
  const main=MAINB().map(m=>`<div style="flex:1;min-width:0"><div class="book" style="background-image:url(${m.cover})" onclick="libOpenMain('${m.id}')"><span class="bstar">★</span></div>
   <div style="text-align:center;margin-top:10px;font-weight:800;font-size:15px">${esc(dtitle(m.id))}</div>
-  <div style="text-align:center;margin-top:6px"><button class="chip" style="font-size:12px;padding:6px 12px" onclick="go('docs','${m.id}')">🔍 ${t('lsrch')}</button></div></div>`).join('');
+  <div style="text-align:center;margin-top:6px"><button class="chip" style="font-size:12px;padding:6px 12px" onclick="go('docs','${m.id}')">🔍 ${t('lsrch')}</button></div>${window.libUpdate?libUpdate(m.id):''}</div>`).join('');
  const other=b.map(x=>`<div style="min-width:0"><div class="book sm" style="background-image:url(https://app.local/lib/${x.id}.jpg);background-color:#dfe7f5" onclick="libOpen('${x.id}')">${x.missing?'<span class="bwarn">!</span>':''}</div>
   <div style="font-size:12px;line-height:1.5;margin-top:6px;height:36px;overflow:hidden;text-align:center;direction:auto">${esc(x.title)}</div>
   <div style="text-align:center"><button class="chip" style="font-size:11px;padding:3px 10px" onclick="libMenu('${x.id}')">⋯</button></div></div>`).join('');

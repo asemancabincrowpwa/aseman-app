@@ -14,8 +14,8 @@ H('docs',L(['«باز کردن PDF» فایل اصلی را نشان می‌ده
  L(['“Open PDF” shows the original file.']));
 H('pax',L(['ولوم بالا: بزرگسال. ولوم پایین: نوزاد.','«برگشت» آخرین شمارش را لغو و «صفر کردن» همه را پاک می‌کند.']),
  L(['Volume up: adult. Volume down: infant.','Undo cancels the last count; Reset clears all.']));
-H('notes',L(['برای هر روز پرواز یادداشت بنویسید.','«روزهای دارای یادداشت» را باز کنید و روی روز موردنظر بزنید.']),
- L(['Write a note for each flying day.','Open “Days with notes” and tap a day.']));
+H('notes',L(['برای هر روز پرواز یادداشت بنویسید.']),
+ L(['Write a note for each flying day.']));
 H('compass',L(['عقربه‌ی قرمز شمال و عقربه‌ی سبز قبله را نشان می‌دهد.','شهر را انتخاب کنید یا «موقعیت من» را بزنید تا قبله و اوقات شرعی نمایش داده شود.','برای دقت بیشتر، گوشی را چند بار به شکل عدد 8 حرکت دهید.']),
  L(['The red needle points north, the green one to the qibla.','Choose a city or tap “My location” for qibla and prayer times.','For accuracy, move the phone in a figure 8 a few times.']));
 H('alarm',L(['ساعت را تعیین کنید؛ سه آلارم (همان ساعت، 5 و 10 دقیقه بعد) در ساعت گوشی ساخته می‌شود.','آلارم‌های قبلی را خودتان از لیست آلارم‌ها پاک کنید.','پس از تنظیم، ساعت گوشی را یک بار بررسی کنید.']),
@@ -24,6 +24,6 @@ H('set',L(['برای ACMS و پورتال VPN را خاموش کنید. رمز �
  L(['Turn VPN off for ACMS and Portal. Your login is saved securely once; “Forget saved login” removes it.','Only the authorised operator edits announcements; crew import that file.','Use the buttons under “About” to get in touch.']));
 H('annedit',L(['جای خالی را با ___ بنویسید.','برای کم‌رنگ کردن یک جمله (اختیاری)، اول آن {{ و آخرش }} بگذارید؛ مثال: {{در صورت تأخیر پوزش می‌خواهیم.}}','برای پررنگ کردن دوباره، {{ و }} را پاک کنید.','✕ جمله را حذف و ＋ اضافه می‌کند.','اگر اشتباه شد، در تنظیمات «بازگشت به نسخه پیش‌فرض» را بزنید.']),
  L(['Write ___ for a blank.','To fade an optional sentence, put {{ before it and }} after it, e.g. {{We apologise for the delay.}}','Remove {{ and }} to make it normal again.','✕ removes a sentence, ＋ adds one.','To undo mistakes, use “Return to default” in Settings.']));
-H('lib',L(['روی جلد بزنید تا کتاب باز شود.','با ＋ کتاب‌های مورد علاقه‌ی PDF خود را به کتابخانه اضافه کنید.','نسخه‌ی جدید COM و CCQRH را از همین صفحه انتخاب کنید.','با ⋯ نام کتاب را تغییر دهید یا آن را از کتابخانه حذف کنید (فایل پاک نمی‌شود).','علامت ! یعنی فایل پیدا نشد.']),
- L(['Tap a cover to open a book.','Use ＋ to add your favourite PDF books to the library.','Choose a new COM or CCQRH version on this page.','⋯ renames a book or removes it from the library (the file is kept).','! means the file was not found.']));
+H('lib',L(['روی جلد بزنید تا کتاب باز شود.','با ＋ کتاب‌های مورد علاقه‌ی PDF خود را به کتابخانه اضافه کنید.','برای نسخه‌ی جدید COM و CCQRH، «تغییر فایل» زیر همان کتاب را بزنید.','با ⋯ نام کتاب را تغییر دهید یا آن را از کتابخانه حذف کنید (فایل پاک نمی‌شود).','علامت ! یعنی فایل پیدا نشد.']),
+ L(['Tap a cover to open a book.','Use ＋ to add your favourite PDF books to the library.','For a new COM or CCQRH, tap “Change file” under that book.','⋯ renames a book or removes it from the library (the file is kept).','! means the file was not found.']));
 })();

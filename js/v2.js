@@ -9,7 +9,9 @@ function sendSheet(fn,go){
 window.repSend=(to,subj,txt,pdf,fn)=>{if(window.IOS)A.emailPdf(to,subj,txt,pdf,fn);else sendSheet(fn,()=>A.emailPdf(to,subj,txt,pdf,fn))};
 window.repPrint=()=>repMail();
 /* Android: the COM / CCQRH file is chosen from the library */
-if(!window.IOS){const lib=PAGES.lib;PAGES.lib=a=>lib(a)+docsCfg();
+if(!window.IOS){window.libUpdate=k=>{const up=S.docs&&S.docs[k],b='<button class="chip" style="font-size:11px;padding:3px 10px" onclick=';
+  return `<div style="display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:6px">${b}"A.pickPdf&&A.pickPdf('${k}')">${LL('تغییر فایل','Change file')}</button>${up?b+`"docRevert('${k}')">${LL('نسخه داخلی','Built-in')}</button>`:''}</div>`};
+ 
  const onBack=window.onBack;window.onBack=()=>{const s=document.querySelector('.sheet');if(s){s.remove();return true}return onBack()}}
 window.openLink=u=>{if(window.IOS)window.open(u,'_blank');else A.openUrl(u)};
 })();

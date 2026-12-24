@@ -163,7 +163,7 @@ function Settings(){
  const seg=(label,arr,cur,fn)=>`<div class="urow"><span>${label}</span><div class="seg">${arr.map(a=>`<button class="${cur==a[0]?'on':''}" onclick="${fn}('${a[0]}')">${a[1]}</button>`).join('')}</div></div>`;
  const helpAcc=Object.keys(HP).filter(k=>k!='docs').map(k=>`<details class="fold in"><summary>${HP[k].title[S.ui]||HP[k].title.en}</summary><div class="htxt">${HP[k][S.ui]||HP[k].en}</div></details>`).join('');
  const ic={wa:'<path d="M5 19l1.3-3.6A7.5 7.5 0 1 1 9 18z"/><path d="M9.5 9.5c.3 2.5 2.5 4.7 5 5"/>',tg:'<path d="M21 4L3 11l6 2.5L11 20l3.5-4.5 4.5 3z"/><path d="M9 13.5L21 4"/>',bl:'<path d="M12 3.5a8.5 8.5 0 1 1-6.5 14L4 20.5V12a8.5 8.5 0 0 1 8-8.5z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/>'};
- const contact=(k,color,label,url)=>`<button class="contact" onclick="openLink('${url}')"><i style="background:${color}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg></i>${label}</button>`;
+ const contact=(k,color,label,url)=>`<button class="contact" onclick="openLink('${url}')"><i style="background:${color}"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg></i>${label}</button>`;
  return hdr(t('set'))+`
  <h3 class="s">${t('lang')}</h3>${chips([['en','English'],['fa','فارسی']],S.ui,'setUi')}
  <h3 class="s">${t('theme')}</h3>${chips([['light',t('light')],['dark',t('dark')],['auto',fa?'سیستم':'System']],S.theme,'setTheme')}
