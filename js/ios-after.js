@@ -12,8 +12,11 @@ const openData=async blob=>{await ensurePdf();return pdfjsLib.getDocument({data:
 window.docImport=k=>IOS.pick('application/pdf,.pdf',async file=>{
  const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:24px';
  ov.innerHTML=`<div class="card" style="background:var(--bg2);text-align:center"><b>${L('در حال آماده‌سازی…','Preparing…')}</b><div id="idp" style="font-size:22px;margin:12px 0;direction:ltr">0%</div><small>${L('برنامه را نبندید.','Keep the app open.')}</small></div>`;document.body.appendChild(ov);
+ let step='read';
  try{
-  const doc=await openData(file),pages=[];
+  const copy=new Blob([await file.arrayBuffer()],{type:'application/pdf'});
+  step='pdf';
+  const doc=await openData(copy),pages=[];
   for(let i=1;i<=doc.numPages;i++){
    const pg=await doc.getPage(i),tc=await pg.getTextContent();let s='',y=null;
    for(const it of tc.items){const yy=it.transform[5];if(y!==null&&Math.abs(yy-y)>2)s+='\n';else if(s&&!/\s$/.test(s)&&it.str)s+=' ';s+=it.str;y=yy;if(it.hasEOL){s+='\n';y=null}}
@@ -21,10 +24,11 @@ window.docImport=k=>IOS.pick('application/pdf,.pdf',async file=>{
    if(i%5==0){$('#idp').textContent=Math.round(i*100/doc.numPages)+'%';await new Promise(r=>setTimeout(r,0))}
   }
   doc.destroy();
-  const rec={name:file.name,blob:file,pages,date:new Date().toISOString().slice(0,10)};
+  step='save';
+  const rec={name:file.name,blob:copy,pages,date:new Date().toISOString().slice(0,10)};
   await IOS.set(k,rec);HAVE[k]=rec;window[VAR[k]]=pages;DLOW[k]=null;
   S.docs=S.docs||{};S.docs[k]={name:file.name,label:file.name.replace(/\.pdf$/i,'').replace(/_/g,' '),date:rec.date};save();re();
- }catch(e){alert(L('خواندن فایل یا ذخیره‌ی آن ناموفق بود.','Could not read or save the file.'))}
+ }catch(e){alert(L('خواندن فایل یا ذخیره‌ی آن ناموفق بود.','Could not read or save the file.')+'\n['+step+': '+(e&&(e.name+' '+e.message)).slice(0,140)+']')}
  ov.remove();
 });
 window.docDelete=async k=>{if(!confirm(L('فایل از برنامه حذف شود؟','Remove this file from the app?')))return;await IOS.del(k);delete HAVE[k];window[VAR[k]]=[];DLOW[k]=null;if(S.docs)delete S.docs[k];save();re()};
@@ -60,7 +64,7 @@ async function viewer(blob,name,start){
 /* ---------- library ---------- */
 const BK=()=>ld('ioslib',[]),BS=a=>sv('ioslib',a);
 window.libAdd=()=>IOS.pick('application/pdf,.pdf',async f=>{
- try{const doc=await openData(f),p=await doc.getPage(1),vp=p.getViewport({scale:1}),q=p.getViewport({scale:240/vp.width}),c=document.createElement('canvas');c.width=q.width;c.height=q.height;await p.render({canvasContext:c.getContext('2d'),viewport:q}).promise;
+ try{f=new File([await f.arrayBuffer()],f.name,{type:'application/pdf'});const doc=await openData(f),p=await doc.getPage(1),vp=p.getViewport({scale:1}),q=p.getViewport({scale:240/vp.width}),c=document.createElement('canvas');c.width=q.width;c.height=q.height;await p.render({canvasContext:c.getContext('2d'),viewport:q}).promise;
   const id='b'+Date.now();await IOS.set(id,f);const a=BK();a.push({id,title:f.name.replace(/\.pdf$/i,''),cover:c.toDataURL('image/jpeg',.7),added:Date.now()});BS(a);doc.destroy();re();
  }catch(e){alert(L('افزودن فایل ناموفق بود.','Could not add the file.'))}
 });
