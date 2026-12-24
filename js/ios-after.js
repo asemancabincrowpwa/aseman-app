@@ -81,6 +81,8 @@ PAGES.alarm=()=>hdr(t('alarm'))+`<div class="card"><label>${t('at')}</label><inp
 /* ---------- passenger count: big tap areas instead of volume keys ---------- */
 PAGES.pax=()=>{const card=(k,n,id,c,label)=>`<button onclick="paxKey('${k}')" style="border:2px solid ${c};border-radius:22px;background:var(--cd);color:var(--tx);font:inherit;padding:22px 4px;touch-action:manipulation"><div>${label} ＋</div><b id="${id}" style="font-size:64px;color:${c}">${n}</b></button>`;
  return hdr(t('pax'))+`<div class="card" style="text-align:center"><small style="color:var(--mt)">${t('total')}</small><div id="pxt" style="font-size:90px;font-weight:800;line-height:1.05">${PX.a+PX.i}</div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">${card('a',PX.a,'pxa','#19c37d',t('adults'))}${card('i',PX.i,'pxi','#f5a524',t('infants'))}</div><div class="row"><button class="btn g" onclick="paxUndo()">${t('undo')}</button><button class="btn g" onclick="if(confirm(t('sure'))){PX={a:0,i:0,h:[]};sv('pax',PX);render()}">${t('reset')}</button></div>`};
+/* the wake-up tile is hidden for now on iPhone (tile and its help entry) */
+{const i=DEF.indexOf('alarm');if(i>=0)DEF.splice(i,1);delete HP.alarm}
 TL.pax[2]='Adult · Infant';TL.alarm[2]='Shortcuts · +5 · +10';
 /* ---------- reports: print and e-mail both go through the share sheet ---------- */
 TF.sent={fa:'PDF آماده شد. «ارسال / چاپ» را بزنید و Mail یا Print را انتخاب کنید.',en:'PDF ready. Tap “Send / print”, then choose Mail or Print.'};
