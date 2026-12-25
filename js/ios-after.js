@@ -29,28 +29,19 @@ window.docDelete=async k=>{if(!confirm(L('فایل از برنامه حذف شو
 const docsPage=PAGES.docs;
 PAGES.docs=k=>{k=k||window.DK||'com';window.DK=k;return HAVE[k]?docsPage(k):hdr(NAMES[k])+`<div class="card" style="text-align:center;line-height:2">${L('فایل PDF '+NAMES[k]+' را یک بار وارد کنید.','Import the '+NAMES[k]+' PDF once.')}<button class="btn w" style="width:100%;margin-top:10px" onclick="docImport('${k}')">${L('انتخاب فایل','Choose file')}</button></div>`};
 const docsAfter=AFTER.docs;AFTER.docs=k=>{if(HAVE[window.DK])docsAfter(k)};
-/* iPhone: read in Apple Books. A web app cannot launch it, so the file is handed over through the share menu */
 const APPLE=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
-function openBook(blob,name,page){
- if(!APPLE)return viewer(blob,name,page);
- const file=new File([blob],/\.pdf$/i.test(name)?name:name+'.pdf',{type:'application/pdf'});
- IOS.sheet(L('بار اول «افزودن به Books» را بزنید و از منو، Books را انتخاب کنید. دفعه‌های بعد «باز کردن Books» کافی است.','The first time tap “Add to Books” and choose Books in the menu. Later, “Open Books” is enough.'),[
-  [L('افزودن به Books','Add to Books'),()=>IOS.share(file)],
-  [L('باز کردن Books','Open Books'),()=>{location.href='ibooks://'}],
-  [L('خواندن داخل برنامه','Read inside this app'),()=>viewer(blob,name,page)]]);
-}
-IOS.openDoc=(k,page)=>HAVE[k]?openBook(HAVE[k].blob,HAVE[k].name,page):docImport(k);
+IOS.openDoc=(k,page)=>HAVE[k]?viewer(HAVE[k].blob,HAVE[k].name,page):docImport(k);
 /* ---------- PDF reader ---------- */
 async function viewer(blob,name,start){
  const v=document.createElement('div');v.id='pdfv';v.style.cssText='position:fixed;inset:0;z-index:85;background:#444;display:flex;flex-direction:column;direction:ltr';
  const b='border:0;border-radius:10px;padding:8px 12px;font:inherit;background:var(--cd);color:var(--tx)';
- v.innerHTML=`<div style="display:flex;gap:6px;align-items:center;background:var(--bg2);color:var(--tx);padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px"><button style="${b}" data-a="x">✕</button><input type="number" inputmode="numeric" style="width:70px;text-align:center;padding:6px"><span></span><div style="flex:1"></div><button style="${b}" data-a="-">A−</button><button style="${b}" data-a="+">A+</button><button style="${b}" data-a="s">⇪</button></div><div style="flex:1;overflow:auto;-webkit-overflow-scrolling:touch"></div>`;
+ v.innerHTML=`<div style="display:flex;gap:6px;align-items:center;background:var(--bg2);color:var(--tx);padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px"><button style="${b}" data-a="x">✕</button><input type="number" inputmode="numeric" style="width:70px;text-align:center;padding:6px"><span></span><div style="flex:1"></div><button style="${b}" data-a="-">A−</button><button style="${b}" data-a="+">A+</button><button style="${b}" data-a="s">${APPLE?'Books':'⇪'}</button></div><div style="flex:1;overflow:auto;-webkit-overflow-scrolling:touch"></div>`;
  document.body.appendChild(v);
  const box=v.lastElementChild,inp=v.querySelector('input'),tot=v.querySelector('span');let doc,io,zoom=1;
  try{doc=await openData(blob)}catch(e){v.remove();alert(L('فایل باز نشد.','Cannot open the file.'));return}
  tot.textContent='/ '+doc.numPages;const first=await doc.getPage(1),vp=first.getViewport({scale:1}),ratio=vp.height/vp.width;
  const go=n=>{n=Math.max(1,Math.min(doc.numPages,n|0));const e=box.children[n-1];if(e)box.scrollTop=e.offsetTop-box.offsetTop;inp.value=n};
- const draw=async e=>{if(e.firstChild)return;const c=document.createElement('canvas');e.appendChild(c);const p=await doc.getPage(+e.dataset.n),w=e.clientWidth,s=w/p.getViewport({scale:1}).width,d=Math.min(2,devicePixelRatio||1),q=p.getViewport({scale:s*d});c.width=q.width;c.height=q.height;c.style.width='100%';p.render({canvasContext:c.getContext('2d'),viewport:q})};
+ const draw=async e=>{if(e.firstChild)return;const c=document.createElement('canvas');e.appendChild(c);const p=await doc.getPage(+e.dataset.n),v0=p.getViewport({scale:1}),_h=e.style.height=e.clientWidth*v0.height/v0.width+'px',w=e.clientWidth,s=w/p.getViewport({scale:1}).width,d=Math.min(2,devicePixelRatio||1,2000/w),q=p.getViewport({scale:s*d});c.width=q.width;c.height=q.height;c.style.cssText='display:block;width:100%;height:auto;border-radius:0;background:#fff';p.render({canvasContext:c.getContext('2d'),viewport:q})};
  const build=n=>{if(io)io.disconnect();box.innerHTML='';
   /* only pages near the screen keep a canvas: iPhone has a small canvas memory limit */
   io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)draw(x.target);else if(x.target.firstChild){x.target.firstChild.width=0;x.target.innerHTML=''}}),{root:box,rootMargin:'600px 0px'});
@@ -61,8 +52,16 @@ async function viewer(blob,name,start){
  v.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;
   if(a=='x'){io&&io.disconnect();doc.destroy();v.remove()}
   else if(a=='s')IOS.share(new File([blob],name,{type:'application/pdf'}));
-  else{zoom=Math.max(1,Math.min(3,zoom+(a=='+'?.4:-.4)));build(cur)}};
+  else{zoom=Math.max(1,Math.min(4,zoom+(a=='+'?.4:-.4)));build(cur)}};
  build(cur);
+ /* pinch with two fingers to enlarge */
+ let d0=0,k=1,cx=0,cy=0;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ box.style.touchAction='pan-x pan-y';
+ box.addEventListener('touchstart',e=>{if(e.touches.length!=2)return;const r=box.getBoundingClientRect();d0=dist(e.touches);k=1;cx=(e.touches[0].clientX+e.touches[1].clientX)/2-r.left;cy=(e.touches[0].clientY+e.touches[1].clientY)/2-r.top},{passive:true});
+ box.addEventListener('touchmove',e=>{if(!d0||e.touches.length!=2)return;e.preventDefault();k=Math.max(1/zoom,Math.min(4/zoom,dist(e.touches)/d0));
+  for(const p of box.children){p.style.transformOrigin=`${box.scrollLeft+cx-p.offsetLeft+box.offsetLeft}px ${box.scrollTop+cy-p.offsetTop+box.offsetTop}px`;p.style.transform=`scale(${k})`}},{passive:false});
+ box.addEventListener('touchend',e=>{if(!d0||e.touches.length>1)return;d0=0;if(Math.abs(k-1)<.04){for(const p of box.children)p.style.transform='';return}
+  const x=(box.scrollLeft+cx)*k-cx,y=(box.scrollTop+cy)*k-cy;zoom*=k;build(cur);box.scrollLeft=x;box.scrollTop=y});
 }
 /* ---------- library ---------- */
 const BK=()=>ld('ioslib',[]),BS=a=>sv('ioslib',a);
@@ -71,7 +70,7 @@ window.libAdd=()=>IOS.pick('application/pdf,.pdf',async f=>{
   const id='b'+Date.now();await IOS.set(id,f);const a=BK();a.push({id,title:f.name.replace(/\.pdf$/i,''),cover:c.toDataURL('image/jpeg',.7),added:Date.now()});BS(a);doc.destroy();re();
  }catch(e){alert(L('افزودن فایل ناموفق بود.','Could not add the file.'))}
 });
-window.libOpen=async id=>{const x=BK().find(b=>b.id==id),f=await IOS.get(id);if(f)openBook(f,x.title+'.pdf',1);else alert(t('lmiss'))};
+window.libOpen=async id=>{const x=BK().find(b=>b.id==id),f=await IOS.get(id);if(f)viewer(f,x.title+'.pdf',1);else alert(t('lmiss'))};
 window.libMenu=id=>{const x=BK().find(b=>b.id==id);IOS.sheet(x.title,[
  [L('تغییر نام','Rename'),()=>{const n=prompt(t('lren'),x.title);if(n&&n.trim()){BS(BK().map(b=>b.id==id?{...b,title:n.trim()}:b));re()}}],
  [t('lrem'),async()=>{if(confirm(L('کتاب از برنامه حذف شود؟','Remove the book from the app?'))){await IOS.del(id);BS(BK().filter(b=>b.id!=id));re()}}]])};
@@ -111,7 +110,7 @@ HP.set.bk={fa:'داده‌ها فقط روی همین گوشی هستند. گا�
 H('alarm',['ساعت را تعیین کنید؛ سه آلارم (همان ساعت، 5 و 10 دقیقه بعد) از طریق Shortcuts ساخته می‌شود.','پس از تنظیم، برنامه‌ی Clock را بررسی کنید.','آلارم‌های قبلی را در Clock پاک کنید.'],['Set a time; three alarms (on time, +5, +10) are made through Shortcuts.','Check the Clock app afterwards.','Delete old alarms in Clock.']);
 H('pax',['روی «بزرگسال» یا «نوزاد» بزنید تا شمرده شود.','«برگشت» آخرین شمارش را لغو و «صفر کردن» همه را پاک می‌کند.'],['Tap Adults or Infants to count.','Undo cancels the last count; Reset clears all.']);
 H('rep',['ایمیل گیرنده را بالای صفحه‌ی گزارش‌نویسی وارد کنید.','فرم را پر کنید؛ خودکار ذخیره می‌شود.','تاریخ را از تقویم شمسی انتخاب کنید.','«چاپ / ارسال» را بزنید، ایمیل گیرنده را کپی کنید، سپس «ارسال / چاپ PDF» را بزنید.','در برنامه‌ی ایمیل، نشانی کپی‌شده را جای‌گذاری کنید.'],['Enter the recipient email at the top of the Reports page.','Fill the form; it saves automatically.','Pick dates from the Shamsi calendar.','Tap “Print / send”, copy the recipient, then tap “Send / print PDF”.','Paste the address in your email app.']);
-H('lib',['COM و CCQRH را یک بار وارد کنید؛ بعد بدون اینترنت باز می‌شوند.','در آیفون روی جلد بزنید و کتاب را به Books اضافه کنید.','با ＋ کتاب‌های مورد علاقه‌ی PDF خود را به کتابخانه اضافه کنید.','نسخه‌ی جدید COM و CCQRH را با «تغییر فایل» وارد کنید.','با ⋯ نام کتاب را تغییر دهید یا حذفش کنید.'],['Import COM and CCQRH once; they then work offline.','On iPhone, tap a cover and add the book to Books.','Use ＋ to add your favourite PDF books to the library.','Use “Change file” for a new COM or CCQRH.','⋯ renames or removes a book.']);
+H('lib',['COM و CCQRH را یک بار وارد کنید؛ بعد بدون اینترنت باز می‌شوند.','روی جلد بزنید تا باز شود؛ با دو انگشت بزرگ کنید.','برای جستجو در متن در آیفون، بالای صفحه «Books» را بزنید.','با ＋ کتاب‌های مورد علاقه‌ی PDF خود را به کتابخانه اضافه کنید.','نسخه‌ی جدید COM و CCQRH را با «تغییر فایل» وارد کنید.','با ⋯ نام کتاب را تغییر دهید یا حذفش کنید.'],['Import COM and CCQRH once; they then work offline.','Tap a cover to open it; pinch to enlarge.','On iPhone, tap “Books” at the top to search the text.','Use ＋ to add your favourite PDF books to the library.','Use “Change file” for a new COM or CCQRH.','⋯ renames or removes a book.']);
 H('set',['برای ACMS و پورتال VPN را خاموش کنید. اگر مرورگر پرسید، می‌توانید رمز را ذخیره کنید.','ویرایش انانس‌ها فقط برای اپراتور مجاز است.','برای تماس، از دکمه‌های بخش «درباره» استفاده کنید.'],['Turn VPN off for ACMS and Portal. Your browser can save the password.','Only the authorised operator edits announcements.','Use the buttons under “About” to get in touch.']);
 H('compass',['عقربه‌ی قرمز شمال و عقربه‌ی سبز قبله را نشان می‌دهد.','اگر گوشی برای حسگر حرکت اجازه خواست، قبول کنید.','عقربه‌ها تقریبی‌اند؛ گوشی را صاف نگه دارید.'],['Red points north, green to the qibla.','Allow the motion sensor if asked.','Readings are approximate; hold the phone flat.']);
 /* ---------- first run: how to install ---------- */
