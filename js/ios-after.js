@@ -17,12 +17,6 @@ window.docImport=k=>IOS.pick('application/pdf,.pdf',async file=>{
   const copy=new Blob([await file.arrayBuffer()],{type:'application/pdf'});
   step='pdf';
   const doc=await openData(copy),pages=[];
-  for(let i=1;i<=doc.numPages;i++){
-   const pg=await doc.getPage(i),tc=await pg.getTextContent();let s='',y=null;
-   for(const it of tc.items){const yy=it.transform[5];if(y!==null&&Math.abs(yy-y)>2)s+='\n';else if(s&&!/\s$/.test(s)&&it.str)s+=' ';s+=it.str;y=yy;if(it.hasEOL){s+='\n';y=null}}
-   pages.push(s.split('\n').map(l=>l.replace(/\s{3,}/g,'  ').trim()).filter(l=>l&&!/^(Chapter:|Page:|Issue:|Rev:|Date:|Iran ASEMAN Airlines|UNCONTROLLED)/.test(l)).join('\n'));pg.cleanup();
-   if(i%5==0){$('#idp').textContent=Math.round(i*100/doc.numPages)+'%';await new Promise(r=>setTimeout(r,0))}
-  }
   doc.destroy();
   step='save';
   const rec={name:file.name,blob:copy,pages,date:new Date().toISOString().slice(0,10)};
@@ -35,7 +29,17 @@ window.docDelete=async k=>{if(!confirm(L('فایل از برنامه حذف شو
 const docsPage=PAGES.docs;
 PAGES.docs=k=>{k=k||window.DK||'com';window.DK=k;return HAVE[k]?docsPage(k):hdr(NAMES[k])+`<div class="card" style="text-align:center;line-height:2">${L('فایل PDF '+NAMES[k]+' را یک بار وارد کنید.','Import the '+NAMES[k]+' PDF once.')}<button class="btn w" style="width:100%;margin-top:10px" onclick="docImport('${k}')">${L('انتخاب فایل','Choose file')}</button></div>`};
 const docsAfter=AFTER.docs;AFTER.docs=k=>{if(HAVE[window.DK])docsAfter(k)};
-IOS.openDoc=(k,page)=>HAVE[k]?viewer(HAVE[k].blob,HAVE[k].name,page):docImport(k);
+/* iPhone: read in Apple Books. A web app cannot launch it, so the file is handed over through the share menu */
+const APPLE=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+function openBook(blob,name,page){
+ if(!APPLE)return viewer(blob,name,page);
+ const file=new File([blob],/\.pdf$/i.test(name)?name:name+'.pdf',{type:'application/pdf'});
+ IOS.sheet(L('بار اول «افزودن به Books» را بزنید و از منو، Books را انتخاب کنید. دفعه‌های بعد «باز کردن Books» کافی است.','The first time tap “Add to Books” and choose Books in the menu. Later, “Open Books” is enough.'),[
+  [L('افزودن به Books','Add to Books'),()=>IOS.share(file)],
+  [L('باز کردن Books','Open Books'),()=>{location.href='ibooks://'}],
+  [L('خواندن داخل برنامه','Read inside this app'),()=>viewer(blob,name,page)]]);
+}
+IOS.openDoc=(k,page)=>HAVE[k]?openBook(HAVE[k].blob,HAVE[k].name,page):docImport(k);
 /* ---------- PDF reader ---------- */
 async function viewer(blob,name,start){
  const v=document.createElement('div');v.id='pdfv';v.style.cssText='position:fixed;inset:0;z-index:85;background:#444;display:flex;flex-direction:column;direction:ltr';
@@ -67,12 +71,12 @@ window.libAdd=()=>IOS.pick('application/pdf,.pdf',async f=>{
   const id='b'+Date.now();await IOS.set(id,f);const a=BK();a.push({id,title:f.name.replace(/\.pdf$/i,''),cover:c.toDataURL('image/jpeg',.7),added:Date.now()});BS(a);doc.destroy();re();
  }catch(e){alert(L('افزودن فایل ناموفق بود.','Could not add the file.'))}
 });
-window.libOpen=async id=>{const x=BK().find(b=>b.id==id),f=await IOS.get(id);if(f)viewer(f,x.title+'.pdf',1);else alert(t('lmiss'))};
+window.libOpen=async id=>{const x=BK().find(b=>b.id==id),f=await IOS.get(id);if(f)openBook(f,x.title+'.pdf',1);else alert(t('lmiss'))};
 window.libMenu=id=>{const x=BK().find(b=>b.id==id);IOS.sheet(x.title,[
  [L('تغییر نام','Rename'),()=>{const n=prompt(t('lren'),x.title);if(n&&n.trim()){BS(BK().map(b=>b.id==id?{...b,title:n.trim()}:b));re()}}],
  [t('lrem'),async()=>{if(confirm(L('کتاب از برنامه حذف شود؟','Remove the book from the app?'))){await IOS.del(id);BS(BK().filter(b=>b.id!=id));re()}}]])};
 PAGES.lib=()=>{
- const main=['com','ccq'].map(k=>`<div style="flex:1;min-width:0;text-align:center"><div class="book" style="background-image:url(img/cover_${k}.jpg)" onclick="IOS.openDoc('${k}',1)"></div><div style="margin-top:10px;font-weight:800">${NAMES[k]}</div><button class="chip" style="margin-top:6px;font-size:12px" onclick="${HAVE[k]?`go('docs','${k}')`:`docImport('${k}')`}">${HAVE[k]?'🔍 '+t('lsrch'):L('وارد کردن فایل','Import file')}</button>${HAVE[k]?`<button class="chip on" style="margin:6px 0 0;font-size:11px;display:block;margin-inline:auto" onclick="docImport('${k}')">${L('تغییر فایل','Change file')}</button>`:''}</div>`).join('');
+ const main=['com','ccq'].map(k=>`<div style="flex:1;min-width:0;text-align:center"><div class="book" style="background-image:url(img/cover_${k}.jpg)" onclick="IOS.openDoc('${k}',1)"></div><div style="margin-top:10px;font-weight:800">${NAMES[k]}</div>${HAVE[k]?'':`<button class="chip" style="margin-top:6px;font-size:12px" onclick="docImport('${k}')">${L('وارد کردن فایل','Import file')}</button>`}${HAVE[k]?`<button class="chip on" style="margin:6px 0 0;font-size:11px;display:block;margin-inline:auto" onclick="docImport('${k}')">${L('تغییر فایل','Change file')}</button>`:''}</div>`).join('');
  const other=BK().map(x=>`<div style="min-width:0;text-align:center"><div class="book sm" style="background-image:url(${x.cover})" onclick="libOpen('${x.id}')"></div><div style="font-size:12px;height:36px;overflow:hidden;margin-top:6px">${esc(x.title)}</div><button class="chip" style="font-size:11px;padding:3px 10px" onclick="libMenu('${x.id}')">⋯</button></div>`).join('');
  return hdr(t('lib'),`<div class="ib" onclick="libAdd()" style="font-size:24px;font-weight:700">＋</div>`)+`<h3 class="s">${t('lmain')}</h3><div style="display:flex;gap:18px;padding:6px">${main}</div><h3 class="s" style="margin-top:22px">${t('lother')}</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px">${other}</div>`;
 };
@@ -107,7 +111,7 @@ HP.set.bk={fa:'داده‌ها فقط روی همین گوشی هستند. گا�
 H('alarm',['ساعت را تعیین کنید؛ سه آلارم (همان ساعت، 5 و 10 دقیقه بعد) از طریق Shortcuts ساخته می‌شود.','پس از تنظیم، برنامه‌ی Clock را بررسی کنید.','آلارم‌های قبلی را در Clock پاک کنید.'],['Set a time; three alarms (on time, +5, +10) are made through Shortcuts.','Check the Clock app afterwards.','Delete old alarms in Clock.']);
 H('pax',['روی «بزرگسال» یا «نوزاد» بزنید تا شمرده شود.','«برگشت» آخرین شمارش را لغو و «صفر کردن» همه را پاک می‌کند.'],['Tap Adults or Infants to count.','Undo cancels the last count; Reset clears all.']);
 H('rep',['ایمیل گیرنده را بالای صفحه‌ی گزارش‌نویسی وارد کنید.','فرم را پر کنید؛ خودکار ذخیره می‌شود.','تاریخ را از تقویم شمسی انتخاب کنید.','«چاپ / ارسال» را بزنید، ایمیل گیرنده را کپی کنید، سپس «ارسال / چاپ PDF» را بزنید.','در برنامه‌ی ایمیل، نشانی کپی‌شده را جای‌گذاری کنید.'],['Enter the recipient email at the top of the Reports page.','Fill the form; it saves automatically.','Pick dates from the Shamsi calendar.','Tap “Print / send”, copy the recipient, then tap “Send / print PDF”.','Paste the address in your email app.']);
-H('lib',['COM و CCQRH را یک بار وارد کنید؛ بعد بدون اینترنت باز و جستجو می‌شوند.','با ＋ کتاب‌های مورد علاقه‌ی PDF خود را به کتابخانه اضافه کنید.','نسخه‌ی جدید COM و CCQRH را با «تغییر فایل» وارد کنید.','با ⋯ نام کتاب را تغییر دهید یا حذفش کنید.'],['Import COM and CCQRH once; they then work offline.','Use ＋ to add your favourite PDF books to the library.','Use “Change file” for a new COM or CCQRH.','⋯ renames or removes a book.']);
+H('lib',['COM و CCQRH را یک بار وارد کنید؛ بعد بدون اینترنت باز می‌شوند.','در آیفون روی جلد بزنید و کتاب را به Books اضافه کنید.','با ＋ کتاب‌های مورد علاقه‌ی PDF خود را به کتابخانه اضافه کنید.','نسخه‌ی جدید COM و CCQRH را با «تغییر فایل» وارد کنید.','با ⋯ نام کتاب را تغییر دهید یا حذفش کنید.'],['Import COM and CCQRH once; they then work offline.','On iPhone, tap a cover and add the book to Books.','Use ＋ to add your favourite PDF books to the library.','Use “Change file” for a new COM or CCQRH.','⋯ renames or removes a book.']);
 H('set',['برای ACMS و پورتال VPN را خاموش کنید. اگر مرورگر پرسید، می‌توانید رمز را ذخیره کنید.','ویرایش انانس‌ها فقط برای اپراتور مجاز است.','برای تماس، از دکمه‌های بخش «درباره» استفاده کنید.'],['Turn VPN off for ACMS and Portal. Your browser can save the password.','Only the authorised operator edits announcements.','Use the buttons under “About” to get in touch.']);
 H('compass',['عقربه‌ی قرمز شمال و عقربه‌ی سبز قبله را نشان می‌دهد.','اگر گوشی برای حسگر حرکت اجازه خواست، قبول کنید.','عقربه‌ها تقریبی‌اند؛ گوشی را صاف نگه دارید.'],['Red points north, green to the qibla.','Allow the motion sensor if asked.','Readings are approximate; hold the phone flat.']);
 /* ---------- first run: how to install ---------- */
