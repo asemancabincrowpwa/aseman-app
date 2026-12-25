@@ -9,9 +9,14 @@ function sendSheet(fn,go){
 window.repSend=(to,subj,txt,pdf,fn)=>{if(window.IOS)A.emailPdf(to,subj,txt,pdf,fn);else sendSheet(fn,()=>A.emailPdf(to,subj,txt,pdf,fn))};
 window.repPrint=()=>repMail();
 /* Android: the COM / CCQRH file is chosen from the library */
-if(!window.IOS){window.libUpdate=k=>{const up=S.docs&&S.docs[k],b='<button class="chip" style="font-size:11px;padding:3px 10px" onclick=';
-  return `<div style="display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:6px">${b}"A.pickPdf&&A.pickPdf('${k}')">${LL('تغییر فایل','Change file')}</button>${up?b+`"docRevert('${k}')">${LL('نسخه داخلی','Built-in')}</button>`:''}</div>`};
+if(!window.IOS){window.libUpdate=k=>{const up=S.docs&&S.docs[k],b='<button class="chip" style="font-size:11px;padding:3px 10px" onclick=',on=b.replace('class="chip"','class="chip on"');
+  return `<div style="display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:6px">${on}"A.pickPdf&&A.pickPdf('${k}')">${LL('تغییر فایل','Change file')}</button>${up?b+`"docRevert('${k}')">${LL('نسخه داخلی','Built-in')}</button>`:''}</div>`};
  
  const onBack=window.onBack;window.onBack=()=>{const s=document.querySelector('.sheet');if(s){s.remove();return true}return onBack()}}
+/* coming back returns to the same place in the list, not to the top */
+const spot=[],box=()=>document.querySelector('#pg .hscroll')||$('#pg'),go0=window.go;
+window.go=(p,a)=>{if(stack[stack.length-1]!==p){const e=box();spot[stack.length]={p:stack[stack.length-1],y:e?e.scrollTop:0}}go0(p,a)};
+const back0=window.onBack;
+window.onBack=()=>{const n=stack.length,r=back0();if(stack.length<n){const m=spot[stack.length],e=box();if(m&&e&&m.p===stack[stack.length-1])e.scrollTop=m.y}return r};
 window.openLink=u=>{if(window.IOS)window.open(u,'_blank');else A.openUrl(u)};
 })();
