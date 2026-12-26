@@ -126,7 +126,7 @@ window.cancelFA=function(){S.alarm=null;save();A.cancelFlightAlarm&&A.cancelFlig
 /* ---- Backup ---- */
 window.exportBackup=function(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}
  const j=JSON.stringify({app:'AsemanCabinCrew',v:'0.1',t:Date.now(),data:o});A.saveBackup&&A.saveBackup(j,'AsemanCabinCrew_backup_'+new Date().toISOString().slice(0,10)+'.json')};
-window.importBackup=function(txt){try{const d=JSON.parse(txt);if(d.app!='AsemanCabinCrew')throw 0;if(!confirm(t('sure')))return;localStorage.clear();Object.entries(d.data).forEach(([k,v])=>localStorage.setItem(k,v));location.reload()}catch(e){alert('Invalid backup file')}};
+window.importBackup=function(txt){try{const d=JSON.parse(txt);if(d.app!='AsemanCabinCrew')throw 0;if(!confirm(t('sure')))return;localStorage.clear();Object.entries(d.data).forEach(([k,v])=>localStorage.setItem(k,v));A.saveLib&&A.saveLib(d.data.lib||'[]');location.reload()}catch(e){alert('Invalid backup file')}};
 /* ---- Offline (airplane mode) confirmation before announcing ---- */
 let OFFASK=false;
 window.askOffline=function(){if(OFFASK)return;OFFASK=true;

@@ -38,6 +38,10 @@ async function viewer(blob,name,start){
  v.innerHTML=`<div style="display:flex;gap:6px;align-items:center;background:var(--bg2);color:var(--tx);padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px"><button style="${b}" data-a="x">✕</button><input type="number" inputmode="numeric" style="width:70px;text-align:center;padding:6px"><span></span><div style="flex:1"></div><button style="${b}" data-a="-">A−</button><button style="${b}" data-a="+">A+</button><button style="${b}" data-a="s">${APPLE?'Books':'⇪'}</button></div><div style="flex:1;overflow:auto;-webkit-overflow-scrolling:touch"></div>`;
  document.body.appendChild(v);
  const box=v.lastElementChild,inp=v.querySelector('input'),tot=v.querySelector('span');let doc,io,zoom=1;
+ /* every book opens where it was closed */
+ const posKey='pos:'+name+':'+blob.size,saved=ld(posKey,null)||{};zoom=saved.z||1;let ready=false;
+ const savePos=()=>{const e=ready&&box.children[cur-1];if(e)sv(posKey,{p:cur,f:Math.max(0,Math.min(1,(box.scrollTop-(e.offsetTop-box.offsetTop))/e.offsetHeight)),z:zoom})};
+ const onHide=()=>savePos();document.addEventListener('visibilitychange',onHide);window.addEventListener('pagehide',onHide);let timer=0;
  try{doc=await openData(blob)}catch(e){v.remove();alert(L('فایل باز نشد.','Cannot open the file.'));return}
  tot.textContent='/ '+doc.numPages;const first=await doc.getPage(1),vp=first.getViewport({scale:1}),ratio=vp.height/vp.width;
  const go=n=>{n=Math.max(1,Math.min(doc.numPages,n|0));const e=box.children[n-1];if(e)box.scrollTop=e.offsetTop-box.offsetTop;inp.value=n};
@@ -47,13 +51,15 @@ async function viewer(blob,name,start){
   io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)draw(x.target);else if(x.target.firstChild){x.target.firstChild.width=0;x.target.innerHTML=''}}),{root:box,rootMargin:'600px 0px'});
   const W=box.clientWidth*zoom;for(let i=1;i<=doc.numPages;i++){const e=document.createElement('div');e.dataset.n=i;e.style.cssText=`width:${W}px;height:${W*ratio}px;margin:0 0 8px;background:#fff`;box.appendChild(e);io.observe(e)}
   go(n)};
- let cur=start||1;box.onscroll=()=>{const h=box.clientWidth*zoom*ratio+8;cur=Math.min(doc.numPages,Math.floor((box.scrollTop+h/3)/h)+1);if(document.activeElement!==inp)inp.value=cur};
+ let cur=Math.min(doc.numPages,start>1?start:saved.p||1);box.onscroll=()=>{clearTimeout(timer);timer=setTimeout(savePos,300);const h=box.clientWidth*zoom*ratio+8;cur=Math.min(doc.numPages,Math.floor((box.scrollTop+h/3)/h)+1);if(document.activeElement!==inp)inp.value=cur};
  inp.onchange=()=>go(+inp.value);
  v.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;
-  if(a=='x'){io&&io.disconnect();doc.destroy();v.remove()}
+  if(a=='x'){savePos();clearTimeout(timer);ready=false;document.removeEventListener('visibilitychange',onHide);window.removeEventListener('pagehide',onHide);io&&io.disconnect();doc.destroy();v.remove()}
   else if(a=='s')IOS.share(new File([blob],name,{type:'application/pdf'}));
   else{zoom=Math.max(1,Math.min(4,zoom+(a=='+'?.4:-.4)));build(cur)}};
- build(cur);
+ const first_=cur,frac=start>1?0:saved.f||0;build(cur);
+ if(frac){const e=box.children[first_-1];box.scrollTop+=frac*e.offsetHeight}
+ ready=true;
  /* pinch with two fingers to enlarge */
  let d0=0,k=1,cx=0,cy=0;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
  box.style.touchAction='pan-x pan-y';
@@ -110,7 +116,7 @@ HP.set.bk={fa:'داده‌ها فقط روی همین گوشی هستند. گا�
 H('alarm',['ساعت را تعیین کنید؛ سه آلارم (همان ساعت، 5 و 10 دقیقه بعد) از طریق Shortcuts ساخته می‌شود.','پس از تنظیم، برنامه‌ی Clock را بررسی کنید.','آلارم‌های قبلی را در Clock پاک کنید.'],['Set a time; three alarms (on time, +5, +10) are made through Shortcuts.','Check the Clock app afterwards.','Delete old alarms in Clock.']);
 H('pax',['روی «بزرگسال» یا «نوزاد» بزنید تا شمرده شود.','«برگشت» آخرین شمارش را لغو و «صفر کردن» همه را پاک می‌کند.'],['Tap Adults or Infants to count.','Undo cancels the last count; Reset clears all.']);
 H('rep',['ایمیل گیرنده را بالای صفحه‌ی گزارش‌نویسی وارد کنید.','فرم را پر کنید؛ خودکار ذخیره می‌شود.','تاریخ را از تقویم شمسی انتخاب کنید.','«چاپ / ارسال» را بزنید، ایمیل گیرنده را کپی کنید، سپس «ارسال / چاپ PDF» را بزنید.','در برنامه‌ی ایمیل، نشانی کپی‌شده را جای‌گذاری کنید.'],['Enter the recipient email at the top of the Reports page.','Fill the form; it saves automatically.','Pick dates from the Shamsi calendar.','Tap “Print / send”, copy the recipient, then tap “Send / print PDF”.','Paste the address in your email app.']);
-H('lib',['COM و CCQRH را یک بار وارد کنید؛ بعد بدون اینترنت باز می‌شوند.','روی جلد بزنید تا باز شود؛ با دو انگشت بزرگ کنید.','برای جستجو در متن در آیفون، بالای صفحه «Books» را بزنید.','با ＋ کتاب‌های مورد علاقه‌ی PDF خود را به کتابخانه اضافه کنید.','نسخه‌ی جدید COM و CCQRH را با «تغییر فایل» وارد کنید.','با ⋯ نام کتاب را تغییر دهید یا حذفش کنید.'],['Import COM and CCQRH once; they then work offline.','Tap a cover to open it; pinch to enlarge.','On iPhone, tap “Books” at the top to search the text.','Use ＋ to add your favourite PDF books to the library.','Use “Change file” for a new COM or CCQRH.','⋯ renames or removes a book.']);
+H('lib',['COM و CCQRH را یک بار وارد کنید؛ بعد بدون اینترنت باز می‌شوند.','روی جلد بزنید؛ کتاب از همان صفحه‌ای که بسته بودید باز می‌شود. با دو انگشت بزرگ کنید.','برای جستجو در متن در آیفون، بالای صفحه «Books» را بزنید.','با ＋ کتاب‌های مورد علاقه‌ی PDF خود را به کتابخانه اضافه کنید.','نسخه‌ی جدید COM و CCQRH را با «تغییر فایل» وارد کنید.','با ⋯ نام کتاب را تغییر دهید یا حذفش کنید.'],['Import COM and CCQRH once; they then work offline.','Tap a cover; the book opens where you left it. Pinch to enlarge.','On iPhone, tap “Books” at the top to search the text.','Use ＋ to add your favourite PDF books to the library.','Use “Change file” for a new COM or CCQRH.','⋯ renames or removes a book.']);
 H('set',['برای ACMS و پورتال VPN را خاموش کنید. اگر مرورگر پرسید، می‌توانید رمز را ذخیره کنید.','ویرایش انانس‌ها فقط برای اپراتور مجاز است.','برای تماس، از دکمه‌های بخش «درباره» استفاده کنید.'],['Turn VPN off for ACMS and Portal. Your browser can save the password.','Only the authorised operator edits announcements.','Use the buttons under “About” to get in touch.']);
 H('compass',['عقربه‌ی قرمز شمال و عقربه‌ی سبز قبله را نشان می‌دهد.','اگر گوشی برای حسگر حرکت اجازه خواست، قبول کنید.','عقربه‌ها تقریبی‌اند؛ گوشی را صاف نگه دارید.'],['Red points north, green to the qibla.','Allow the motion sensor if asked.','Readings are approximate; hold the phone flat.']);
 /* ---------- first run: how to install ---------- */

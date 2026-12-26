@@ -5,12 +5,14 @@ Object.assign(T,{
  lempty:{fa:'هنوز کتابی اضافه نکرده‌اید. با دکمه ＋ یک فایل PDF را از حافظه گوشی اضافه کنید.',en:'No books yet. Tap ＋ to add a PDF from the phone.'},
  lmiss:{fa:'فایل پیدا نشد؛ ممکن است جابه‌جا یا پاک شده باشد. کتاب را از کتابخانه حذف کنید یا دوباره اضافه کنید.',en:'File not found; it may have been moved or deleted. Remove the book or add it again.'},
  lren:{fa:'نام کتاب',en:'Book title'},lrem:{fa:'حذف از کتابخانه',en:'Remove from library'},lsave:{fa:'ذخیره',en:'Save'},lcancel:{fa:'بستن',en:'Close'},
- lremq:{fa:'از کتابخانه حذف شود؟ (فایل پاک نمی‌شود)',en:'Remove from the library? (The file is not deleted)'},lsrch:{fa:'جستجو در متن',en:'Search text'},
- lpages:{fa:'صفحه',en:'pages'},lopened:{fa:'آخرین باز کردن',en:'Last opened'},lfile:{fa:'فایل از محل خودش باز می‌شود',en:'Opens from its own location'}
+ lremq:{fa:'از کتابخانه حذف شود؟ (فایل اصلی در گوشی پاک نمی‌شود)',en:'Remove from the library? (The original file on the phone is kept)'},lsrch:{fa:'جستجو در متن',en:'Search text'},
+ lpages:{fa:'صفحه',en:'pages'},lopened:{fa:'آخرین باز کردن',en:'Last opened'},lfile:{fa:'داخل برنامه نگه داشته می‌شود',en:'Kept inside the app'}
 });
 let LQ='',LSORT='recent';
 const LBK=()=>ld('lib',[]);
-const lsv=a=>sv('lib',a);
+const lsv=a=>{sv('lib',a);if(A.saveLib)A.saveLib(JSON.stringify(a))};
+/* Android keeps a second, immediately written copy of the list and a copy of every book */
+if(A.loadLib){const s=A.loadLib();if(typeof s=='string')localStorage.setItem('lib',s);else if(LBK().length)lsv(LBK());LBK().forEach(x=>A.libKeep&&A.libKeep(x.uri,x.id))}
 const MAINB=()=>[{id:'com',cover:'img/cover_com.jpg',file:'COM_2025.pdf'},{id:'ccq',cover:'img/cover_ccq.jpg',file:'CCQRH_2021.pdf'}];
 PAGES.lib=function(){
  let b=LBK().slice();const q=LQ.trim().toLowerCase();if(q)b=b.filter(x=>x.title.toLowerCase().includes(q));
