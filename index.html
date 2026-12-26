@@ -31,7 +31,7 @@ body{background:radial-gradient(1200px 600px at 80% -10%,color-mix(in srgb,var(-
 .hero img{width:58px;height:58px;border-radius:16px;background:#fff;padding:3px}
 .hero h2{margin:0;font-size:19px}.hero p{margin:3px 0 0;opacity:.85;font-size:13px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tile{padding:18px 14px;border-radius:var(--r);background:var(--cd);border:1px solid var(--bd);backdrop-filter:blur(14px);display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:transform .15s}
+.tile{padding:18px 14px;border-radius:var(--r);background:var(--cd);border:1px solid var(--bd);display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:transform .15s}
 .tile:active{transform:scale(.96)}
 .grid .tile,.ghost{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .tile.drag{opacity:.2}.tile.ghost{position:fixed;z-index:90;margin:0;pointer-events:none;transform:scale(1.07);opacity:.95;box-shadow:0 14px 30px rgba(0,0,0,.3);transition:none}
@@ -110,6 +110,7 @@ textarea{resize:none;overflow:hidden}
 .units{padding:2px 12px}.urow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}.urow:last-child{border-bottom:0}.seg{display:flex;direction:ltr;border:1px solid var(--bd);border-radius:10px;overflow:hidden}.seg button{border:0;background:transparent;color:var(--tx);font:inherit;font-size:12.5px;padding:5px 0;width:44px}.seg button.on{background:var(--acc);color:#fff}
 .contacts{display:flex;justify-content:center;gap:22px;margin-top:6px;padding-top:6px;border-top:1px solid var(--bd)}.contact{border:0;background:none;color:var(--mt);font:inherit;font-size:11px;display:flex;align-items:center;gap:5px;padding:6px 2px}.contact i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center}
 .fend{display:flex;align-items:center;gap:7px;min-width:0}.fnud{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.18);padding:0;display:grid;place-items:center;touch-action:manipulation}.fnud:active{background:rgba(255,255,255,.4)}
+#splash *{animation-play-state:paused!important;will-change:transform,opacity;backface-visibility:hidden}#splash.go *{animation-play-state:running!important}
 </style>
 </head>
 <body>
@@ -126,5 +127,6 @@ textarea{resize:none;overflow:hidden}
 <script src="js/help.js"></script>
 <script src="js/ios-after.js"></script>
 <script src="js/v2.js"></script>
+<script>addEventListener('load',()=>{const i=document.querySelector('#splash .hat'),go=()=>setTimeout(()=>{const s=document.getElementById("splash");if(s)s.classList.add("go")},50);i&&i.decode?i.decode().then(go,go):go()});</script>
 </body>
 </html>

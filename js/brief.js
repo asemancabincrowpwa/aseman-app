@@ -21,7 +21,7 @@ const APX={};AP.forEach(a=>{APX[a[0]]=a});
 const CTN={};Object.entries(CT).forEach(([k,v])=>{CTN[parseInt(v[0])]=[k,v]});
 const rad=x=>x*Math.PI/180,deg=x=>x*180/Math.PI;
 /* ---- units (Settings → Units) ---- */
-const cvT=c=>S.u.t=='f'?Math.round(c*9/5+32)+'°F':Math.round(c)+'°C';
+const cvT=c=>'\u2066'+(S.u.t=='f'?Math.round(c*9/5+32)+'°F':Math.round(c)+'°C')+'\u2069';
 const cvW=kt=>S.u.w=='kmh'?Math.round(kt*1.852)+' km/h':S.u.w=='ms'?(kt*0.5144).toFixed(1)+' m/s':S.u.w=='mph'?Math.round(kt*1.15078)+' mph':Math.round(kt)+' kt';
 const cvD=nm=>S.u.d=='km'?Math.round(nm*1.852)+' km':S.u.d=='mi'?Math.round(nm*1.15078)+' mi':Math.round(nm)+' NM';
 const cvE=ft=>S.u.e=='m'?Math.round(ft*0.3048)+' m':Math.round(ft)+' ft';
@@ -65,7 +65,7 @@ window.buildBrief=async function(refresh){
  BA=a;BB=b;BPTS=pts;
  out.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;font-size:20px;font-weight:700;direction:ltr"><span>${a[0]}</span><span style="color:var(--acc)">✈</span><span>${b[0]}</span></div>
  <div style="direction:ltr;text-align:center;color:var(--mt);font-size:12px;margin-top:4px">${a[3]||a[2]} → ${b[3]||b[2]}${S.flight.n?' · '+S.flight.n:''}</div></div>
- <div class="kv">${kv(tb('dist'),cvD(nm)+' · '+Math.round(km)+' km')}${kv(tb('ete'),hh+tb('hh')+' '+mn+tb('mm'))}${kv(tb('hdg'),hd+'°')}${kv(tb('diff'),sgn(ob-oa)+' h')}
+ <div class="kv">${kv(tb('dist'),cvD(nm)+' · '+Math.round(km)+' km')}${kv(tb('ete'),hh+tb('hh')+' '+mn+tb('mm'))}${kv(tb('hdg'),hd+'°')}${kv(tb('diff'),'\u2066'+sgn(ob-oa)+' h\u2069')}
  ${kv(tb('ltf'),tm(tza,now)+' ('+sgn(oa)+')')}${kv(tb('ltd'),tm(tzb,now)+' ('+sgn(ob)+')')}</div>
  <h3 class="s">${S.ui=='fa'?'استان‌های مسیر':'Provinces along the route'}</h3><div class="card" style="line-height:2">${RR.prov.map(p=>esc(p.n)).join(S.ui=='fa'?' ← ':' → ')||'—'}</div>
  <h3 class="s">${tb('over')}</h3><div class="card" style="line-height:2">${seen.map(nmOf).filter(x=>x).join(' ← ')||'—'}</div>
