@@ -50,12 +50,17 @@ window.applyTheme=apply;
 function go(p,arg){if(stack[stack.length-1]!==p)stack.push(p);render(arg)}
 window.onBack=function(){if($('#hlp')){$('#hlp').remove();return true}if(stack.length>1){stack.pop();render();return true}return false};
 function hdr(title,right=''){return `<div class="top"><div class="ib" onclick="onBack()">${ic('back')}</div><h1>${title}</h1>${right}<div class="ib" onclick="showHelp()" style="font-weight:800;font-size:18px">?</div></div>`}
+let shown='';
+const scroller=()=>document.querySelector('#pg .hscroll')||document.getElementById('pg');
 function render(arg){
+ /* redrawing the page that is already open: no entry animation, same scroll position */
+ const key=stack.join('/')+'|'+(arg===undefined?'':arg),same=key===shown,at=same&&scroller()?scroller().scrollTop:0;shown=key;
  apply();const p=stack[stack.length-1];let h='';
  if(p=='home')h=Home();else if(p=='ann')h=Ann();else if(p=='annd')h=AnnD(arg);else if(p=='set')h=Settings();
  else if(window.PAGES&&PAGES[p])h=PAGES[p](arg);
  $('#app').innerHTML=`<div class="pg on ${p=='home'?'home':''}" id="pg">${h}</div>`;
  if(window.AFTER&&AFTER[p])AFTER[p](arg);
+ if(same){$('#pg').style.animation='none';scroller().scrollTop=at}
  if(A.counter)A.counter(p=='pax');
  if(A.compass)A.compass(p=='compass');
 }
