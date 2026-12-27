@@ -3,8 +3,8 @@
 const HS=2458373,BITS='101110110010010110110101001010110110011001011010110100101010111010010100111011010001011011101000101011101010100101011100',MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 const jdn=x=>Math.floor(Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/864e5)+2440588;
 const HM=['محرم','صفر','ربیع‌الاول','ربیع‌الثانی','جمادی‌الاول','جمادی‌الثانی','رجب','شعبان','رمضان','شوال','ذی‌القعده','ذی‌الحجه'];
-/* corrections made with the update button: {month index: days its first day moves} */
-let ADJ=ld('hadj',{}),FIX=null;
+/* month starts fetched online: {month index: days it differs from the built-in table} */
+let ADJ=ld('hmon',{}),BUSY=false;
 const ST=[0];for(const b of BITS)ST.push(ST[ST.length-1]+(b=='1'?30:29));
 const start=i=>ST[i]+(ADJ[i]||0);
 function hij(x){const d=jdn(x)-HS;if(d<start(0)||d>=start(BITS.length))return null;let i=0;while(d>=start(i+1))i++;return[i%12+1,d-start(i)+1,start(i+1)-start(i),i]}
@@ -38,22 +38,34 @@ PAGES.cal=()=>{C=C||today();const t=today(),x=new Date(),left=mlen(t[0],12)-(t[1
  const sel=events(...C),ht=hij(x),hs=hij(jDate(...C)),ltx=h=>h?`${fa(h[1])} ${HM[h[0]-1]} ${fa(1440+Math.floor(h[3]/12))}`:'',month=[];for(let d=1;d<=mlen(C[0],C[1]);d++)events(C[0],C[1],d).list.forEach(v=>month.push([d,v]));
  const row=(d,v)=>`<div class="ev${v[1]?' off':''}"><b>${fa(d)} ${MN[C[1]-1]}</b> ${v[0]}</div>`;
  return hdr(t_('cal'))+`<div class="card chead" dir="rtl"><div id="cclock">${fa(x.toTimeString().slice(0,8))}</div><div>${x.toLocaleDateString('fa-IR',{weekday:'long'})} ${fa(t[2])} ${MN[t[1]-1]} ${fa(t[0])}</div><div>${ltx(ht)}</div><small dir="ltr">${x.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</small><div class="cinfo">فصل ${season} · ${fa(Math.round(days))} روز تا پایان سال</div></div>
- <button class="btn g w" style="margin-bottom:12px" onclick="calFix()">⟳ ${LL('بروزرسانی تقویم','Update calendar')}</button>${FIX!==null&&hs?`<div class="card" dir="rtl" style="text-align:center;line-height:2">${fa(C[2])} ${MN[C[1]-1]} برابر است با <b>${ltx(hs)}</b><br><small>اگر با تقویم رسمی فرق دارد، اصلاح کنید.</small><div class="row" style="justify-content:center"><button class="chip" onclick="calShift(1)">یک روز کمتر</button><button class="chip" onclick="calShift(-1)">یک روز بیشتر</button><button class="chip" onclick="calShift(0)">پیش‌فرض</button></div></div>`:''}
+ <button class="btn w" style="margin-bottom:${ld('hmonAt',0)?4:12}px" onclick="calUpdate()" ${BUSY?'disabled':''}>${BUSY?LL('در حال دریافت…','Updating…'):LL('بروزرسانی تقویم (آنلاین)','Update calendar (online)')}</button>${ld('hmonAt',0)?`<div style="text-align:center;font-size:12px;opacity:.6;margin-bottom:12px">${LL('آخرین بروزرسانی','Last update')}: ${new Date(ld('hmonAt',0)).toLocaleDateString(S.ui=='fa'?'fa-IR':'en-GB')}</div>`:''}
  <div class="card" style="padding:8px">${grid(C[0],C[1],C[2],null,true)}<button class="chip" style="margin-top:6px" onclick="calToday()">امروز</button></div>
  <div class="card" dir="rtl">${sel.list.length?sel.list.map(v=>row(C[2],v)).join(''):`<div class="ev">${fa(C[2])} ${MN[C[1]-1]}: مناسبتی ثبت نشده</div>`}</div>
  <h3 class="s">مناسبت‌های ${MN[C[1]-1]}</h3><div class="card" dir="rtl">${month.map(([d,v])=>row(d,v)).join('')||'—'}</div>`+(hij(jDate(C[0],C[1],1))?'':'<div class="card">تعطیلات قمری برای این سال در دسترس نیست.</div>')};
 const t_=k=>t(k);
 AFTER.cal=()=>{clearInterval(timer);timer=setInterval(()=>{const e=$('#cclock');if(!e)return clearInterval(timer);e.textContent=fa(new Date().toTimeString().slice(0,8))},1000)};
 const W=!!A.calData;
-HP.cal={title:{fa:'تقویم',en:'Calendar'},fa:'• روزهای قرمز تعطیل رسمی‌اند.<br>• روی هر روز بزنید تا مناسبت آن را ببینید.<br>• › و ‹ ماه و » و « سال را عوض می‌کنند.<br>• تاریخ‌های قمری ممکن است با رؤیت هلال یک روز جابه‌جا شوند.<br>• با دکمه‌ی «بروزرسانی تقویم» می‌توانید تقویم را آپدیت کنید.'+(W?'<br>• شما می‌توانید ویجت تقویم را به صفحه‌ی اصلی گوشی خود اضافه کنید تا راحت‌تر در دسترستان باشد.':''),en:'• Red days are official holidays.<br>• Tap a day to see its events.<br>• › ‹ change the month, » « the year.<br>• Lunar dates can move by a day with the moon sighting.<br>• Use “Update calendar” to correct them.'+(W?'<br>• You can add the calendar widget to your home screen.':'')};
+HP.cal={title:{fa:'تقویم',en:'Calendar'},fa:'• روزهای قرمز تعطیل رسمی‌اند.<br>• روی هر روز بزنید تا مناسبت آن را ببینید.<br>• › و ‹ ماه و » و « سال را عوض می‌کنند.<br>• تاریخ‌های قمری ممکن است با رؤیت هلال یک روز جابه‌جا شوند.<br>• با دکمه‌ی «بروزرسانی تقویم» و اتصال اینترنت می‌توانید تقویم را آپدیت کنید.'+(W?'<br>• شما می‌توانید ویجت تقویم را به صفحه‌ی اصلی گوشی خود اضافه کنید تا راحت‌تر در دسترستان باشد.':''),en:'• Red days are official holidays.<br>• Tap a day to see its events.<br>• › ‹ change the month, » « the year.<br>• Lunar dates can move by a day with the moon sighting.<br>• Use “Update calendar” while online to correct them.'+(W?'<br>• You can add the calendar widget to your home screen.':'')};
 /* tile next to the compass */
 if(!DEF.includes('cal')){DEF.splice(DEF.indexOf('compass')+1,0,'cal');TL.cal=['notes','#e8456b','تعطیلات · مناسبت‌ها',"go('cal')"]}
 const ha=AFTER.home;AFTER.home=a=>{ha&&ha(a);const i=document.querySelector('.tile[data-id=cal] .ic');if(i)i.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg>'};
 /* the Android widget gets its holidays from here */
 function pushWidget(){if(!A.calData)return;const y=today()[0],o={};for(const Y of[y,y+1])for(let m=1;m<=12;m++)for(let d=1;d<=mlen(Y,m);d++){const e=events(Y,m,d);if(e.list.length)o[Y+'-'+z2(m)+'-'+z2(d)]=[e.list.some(v=>v[1])?1:0,e.list[0][0]]}A.calData(JSON.stringify(o))}
 pushWidget();
-window.calFix=()=>{const h=hij(jDate(...C));FIX=FIX===null&&h?h[3]:null;render()};
-window.calShift=n=>{if(n)ADJ[FIX]=Math.max(-2,Math.min(2,(ADJ[FIX]||0)+n));else ADJ={};sv('hadj',ADJ);pushWidget();render()};
+/* Iran's lunar month starts as published on time.ir (collected weekly by AryanHamedani/jalali-calendar, MIT) */
+const HURL='https://raw.githubusercontent.com/AryanHamedani/jalali-calendar/main/events/hijri-months.json';
+window.calUpdate=async()=>{if(BUSY)return;BUSY=true;render();let msg;
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);
+ try{const r=await fetch(HURL+'?t='+Date.now(),{signal:ac.signal,cache:'no-store'});if(!r.ok)throw 0;const j=await r.json(),n={};let seen=0;
+  for(const k in j){const m=/^(\d{4})-(\d\d)$/.exec(k),g=/^(\d{4})-(\d\d)-(\d\d)$/.exec(j[k]);if(!m||!g)continue;
+   const i=(m[1]-1440)*12+(m[2]-1);if(i<0||i>=ST.length)continue;
+   const o=jdn(new Date(+g[1],g[2]-1,+g[3],12))-HS-ST[i];if(Math.abs(o)>3)continue;seen++;if(o)n[i]=o}
+  if(!seen)throw 0;
+  const same=JSON.stringify(n)==JSON.stringify(ADJ);ADJ=n;sv('hmon',n);sv('hmonAt',Date.now());pushWidget();
+  msg=same?LL('تقویم به‌روز است','Calendar is up to date'):LL('تقویم به‌روز شد','Calendar updated')}
+ catch(e){msg=LL('بروزرسانی نشد؛ اینترنت را بررسی کنید','Update failed; check your connection')}
+ clearTimeout(tm);BUSY=false;render();calToast(msg)};
+function calToast(m){const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:16px;right:16px;bottom:24px;z-index:70;padding:14px;border-radius:16px;background:#12204a;color:#fff;text-align:center';document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}
 /* a tap on the home-screen widget lands here */
 window.openCal=()=>{document.querySelectorAll('.sheet,#hlp,#jcal').forEach(e=>e.remove());if(stack[stack.length-1]!='cal'){stack=['home','cal']}C=today();render()};
 if(location.hash=='#cal')openCal();
