@@ -111,6 +111,7 @@ textarea{resize:none;overflow:hidden}
 .contacts{display:flex;justify-content:center;gap:22px;margin-top:6px;padding-top:6px;border-top:1px solid var(--bd)}.contact{border:0;background:none;color:var(--mt);font:inherit;font-size:11px;display:flex;align-items:center;gap:5px;padding:6px 2px}.contact i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center}
 .fend{display:flex;align-items:center;gap:7px;min-width:0}.fnud{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.18);padding:0;display:grid;place-items:center;touch-action:manipulation}.fnud:active{background:rgba(255,255,255,.4)}
 #splash *{animation-play-state:paused!important;will-change:transform,opacity;backface-visibility:hidden}#splash.go *{animation-play-state:running!important}
+.cal .ch{display:flex;align-items:center;gap:2px}.cal .ch b{flex:1;text-align:center}.cn,.cd{border:0;background:none;color:var(--tx);font:inherit;border-radius:9px}.cn{width:32px;height:30px;font-size:20px}.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;margin-top:4px}.cg small{color:var(--mt)}.cd{height:31px;font-size:14px}.cd.off{color:#e5484d;font-weight:700}.cd.has{background:#f5a524;color:#1b1300}.cd.now{outline:1.5px solid var(--acc)}.cd.sel{background:var(--acc);color:#fff}.cd.sel.has{box-shadow:inset 0 -4px #f5a524}.chead{text-align:center;line-height:2}#cclock{font-size:40px;font-weight:800;direction:ltr}.cinfo{color:var(--mt);font-size:13px}.ev{line-height:2.1;font-size:13.5px}.ev.off{color:#e5484d}
 </style>
 </head>
 <body>
@@ -127,6 +128,7 @@ textarea{resize:none;overflow:hidden}
 <script src="js/help.js"></script>
 <script src="js/ios-after.js"></script>
 <script src="js/v2.js"></script>
+<script src="js/cal.js"></script>
 <script>addEventListener('load',()=>{const i=document.querySelector('#splash .hat'),go=()=>setTimeout(()=>{const s=document.getElementById("splash");if(s)s.classList.add("go")},50);i&&i.decode?i.decode().then(go,go):go()});</script>
 </body>
 </html>
