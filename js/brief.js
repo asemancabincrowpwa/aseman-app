@@ -38,10 +38,17 @@ function offMin(tz,d){const f=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourC
  const p={};f.formatToParts(d).forEach(x=>p[x.type]=x.value);return (Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-Math.floor(d/1000)*1000)/60000}
 const tm=(tz,d)=>new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d);
 const sgn=m=>(m<0?'-':'+')+String(Math.floor(Math.abs(m)/60)).padStart(2,'0')+':'+String(Math.abs(m)%60).padStart(2,'0');
-function findAp(q){q=q.trim();if(!q)return null;const u=q.toUpperCase();if(APX[u])return APX[u];const l=q.toLowerCase();
+const faKey=s=>s.replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[آأإ]/g,'ا').replace(/[\s\u200c()‌-]/g,'');
+const FAX=Object.fromEntries('DXB دبی,SHJ شارجه,IST استانبول,SAW استانبول صبیحه,ESB آنکارا,AYT آنتالیا,NJF نجف,BGW بغداد,BSR بصره,EBL اربیل,ISU سلیمانیه,DAM دمشق,BEY بیروت,JED جده,MED مدینه,MCT مسقط,DOH دوحه,KWI کویت,EVN ایروان,TBS تفلیس,GYD باکو,KBL کابل,HEA هرات,DYU دوشنبه,SVO مسکو,DEL دهلی,BOM بمبئی,BKK بانکوک,PEK پکن,MXP میلان,KHD خرم‌آباد,SDG سنندج,BDH بندرلنگه,LFM لامرد,PGU عسلویه,KHK خارک,JYR جیرفت,IHR ایرانشهر,RJN رفسنجان,GCH گچساران,KHY خوی,PFQ پارس‌آباد,SXI سیری,AEU ابوموسی,LVP لاوان'.split(',').map(s=>[s.slice(0,3),s.slice(4)]));
+const faList=v=>{const q=faKey(v),all=Object.entries({...FAX,...APFA});return[all.filter(e=>faKey(e[1])==q),all.filter(e=>faKey(e[1]).startsWith(q)),all.filter(e=>faKey(e[1]).includes(q))].flat().map(e=>APX[e[0]]).filter((a,i,l)=>a&&l.indexOf(a)==i)};
+const isFa=s=>/[\u0600-\u06FF]/.test(s);
+/* any other Persian place name: look it up online and take the nearest airport */
+async function findFaOnline(q){try{const r=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=fa&name='+encodeURIComponent(q.trim()))).json(),p=r.results&&r.results[0];if(!p)return null;
+ let best=null,bd=1e9;for(const a of AP){if(!(a[8]>0))continue;const d=Math.hypot(a[5]-p.latitude,(a[6]-p.longitude)*Math.cos(p.latitude*Math.PI/180));if(d<bd){bd=d;best=a}}return bd<2?best:null}catch(e){return null}}
+function findAp(q){q=q.trim();if(!q)return null;if(isFa(q))return faList(q)[0]||null;const u=q.toUpperCase();if(APX[u])return APX[u];const l=q.toLowerCase();
  return AP.find(a=>a[1]==u)||AP.find(a=>(a[3]||'').toLowerCase()==l)||AP.find(a=>(a[3]||'').toLowerCase().startsWith(l))||AP.find(a=>a[2].toLowerCase().includes(l))||null}
 function sug(inp,box){const v=inp.value.trim().toLowerCase();const b=$('#'+box);if(v.length<2){b.innerHTML='';return}
- const r=AP.filter(a=>a[0].toLowerCase().startsWith(v)||(a[3]||'').toLowerCase().startsWith(v)||a[2].toLowerCase().includes(v)).sort((a,b)=>(b[8]>0)-(a[8]>0)).slice(0,6);
+ const r=isFa(v)?faList(v).slice(0,6):AP.filter(a=>a[0].toLowerCase().startsWith(v)||(a[3]||'').toLowerCase().startsWith(v)||a[2].toLowerCase().includes(v)).sort((a,b)=>(b[8]>0)-(a[8]>0)).slice(0,6);
  b.innerHTML=r.length?`<div class="sug">${r.map(a=>`<div onclick="$('#${inp.id}').value='${a[0]}';$('#${box}').innerHTML='';flSync()"><b>${a[0]}</b> · ${a[3]||''} — ${a[2]}</div>`).join('')}</div>`:''}
 const WMO=c=>c==0?['☀️',{fa:'صاف',en:'Clear'}]:c<=3?['⛅',{fa:'نیمه‌ابری',en:'Partly cloudy'}]:c<=48?['🌫️',{fa:'مه',en:'Fog'}]:c<=57?['🌦️',{fa:'نم‌نم باران',en:'Drizzle'}]:c<=67?['🌧️',{fa:'باران',en:'Rain'}]:c<=77?['❄️',{fa:'برف',en:'Snow'}]:c<=82?['🌦️',{fa:'رگبار',en:'Showers'}]:c<=86?['🌨️',{fa:'بارش برف',en:'Snow showers'}]:['⛈️',{fa:'رعدوبرق',en:'Thunderstorm'}];
 let BRI=null,MAP=null,LAY={},BA=null,BB=null,BPTS=null;
@@ -53,7 +60,7 @@ PAGES.wx=function(){
 };
 AFTER.wx=function(){const f=S.flight||{};if(f.f&&f.t)buildBrief(false)};
 window.buildBrief=async function(refresh){
- const a=findAp($('#bf').value),b=findAp($('#bt').value),out=$('#bout');
+ const vf=$('#bf').value,vt=$('#bt').value,out=$('#bout'),a=findAp(vf)||(isFa(vf)?await findFaOnline(vf):null),b=findAp(vt)||(isFa(vt)?await findFaOnline(vt):null);
  if(!a||!b){out.innerHTML=`<div class="card">${tb('nf')}</div>`;return}
  S.flight={f:a[0],t:b[0],n:''};save();
  flSetRoute(a[0],b[0]);const RR=RTE(a,b),km=RR.km,nm=km/1.852,mins=Math.round(25+nm/7.4),hh=Math.floor(mins/60),mn=mins%60,hd=Math.round(bearing(a,b));
