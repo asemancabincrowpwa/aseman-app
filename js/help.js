@@ -2,7 +2,7 @@
 (function(){
 const H=(k,fa,en)=>{if(HP[k]){HP[k].fa=fa;HP[k].en=en;delete HP[k].ar}};
 const L=a=>'• '+a.join('<br>• ');
-H('home',L(['مبدا و مقصد را تعیین کنید تا نام استان‌های مسیر را ببینید.','مدت پرواز را وارد کنید تا هواپیما مسیر را طی کند.','با آیکون سطل زباله، همه را پاک کنید.','در حین پرواز، با − و + مدت پرواز را ۵ دقیقه کم یا زیاد کنید.','برای جابه‌جا کردن کاشی‌ها، کاشی را نگه دارید و بکشید.','مسیر پرواز آفلاین و تخمینی است و جای طرح پرواز رسمی را نمی‌گیرد.']),
+H('home',L(['مبدا و مقصد را تعیین کنید تا نام استان‌های مسیر را ببینید.','مدت پرواز را وارد کنید تا هواپیما مسیر را طی کند.','با آیکون سطل زباله، همه را پاک کنید.','در حین پرواز، با − و + مدت پرواز را ۵ دقیقه کم یا زیاد کنید.','برای جابه‌جا کردن کاشی‌ها، کاشی را نگه دارید و بکشید.',...(window.Android&&window.Android.flight?['در حین پرواز، زمان باقی‌مانده و هواپیما روی صفحه‌ی قفل هم دیده می‌شود (اجازه‌ی اعلان لازم است).']:[]),'مسیر پرواز آفلاین و تخمینی است و جای طرح پرواز رسمی را نمی‌گیرد.']),
  L(['Choose origin and destination to see the provinces along the route.','Enter the flight time to make the plane move.','The bin icon clears everything.','During the flight, − and + change the flight time by 5 minutes.','Press and hold a tile to move it.','The route is an offline estimate, not the official flight plan.']));
 H('ann',L(['ستاره، انانس را به پرکاربردها اضافه یا از آن حذف می‌کند.','آیکون ↺ پرکاربردها را به حالت اولیه برمی‌گرداند.','روی جای خالی بزنید و مقدار را بنویسید. جمله‌های کم‌رنگ اختیاری‌اند.','با A− و A+ اندازه‌ی متن را تغییر دهید.','پیش از خواندن، حالت پرواز گوشی را روشن کنید.']),
  L(['The star adds or removes a frequently used announcement.','↺ restores the original frequently used list.','Tap a blank to fill it in. Faded sentences are optional.','A− and A+ change the text size.','Turn on airplane mode before reading.']));
@@ -14,8 +14,8 @@ H('docs',L(['«باز کردن PDF» فایل اصلی را نشان می‌ده
  L(['“Open PDF” shows the original file.']));
 H('pax',L(['ولوم بالا: بزرگسال. ولوم پایین: نوزاد.','«برگشت» آخرین شمارش را لغو و «صفر کردن» همه را پاک می‌کند.']),
  L(['Volume up: adult. Volume down: infant.','Undo cancels the last count; Reset clears all.']));
-H('notes',L(['برای هر روز پرواز یادداشت بنویسید.']),
- L(['Write a note for each flying day.']));
+H('notes',L(['برای هر روز پرواز یادداشت بنویسید.','یادداشت‌های قبلی خود را می‌توانید با جستجو در تقویم بالای صفحه و با رنگ کهربایی پیدا کنید.']),
+ L(['Write a note for each flight day.','Find earlier notes in the calendar at the top: their days are amber.']));
 H('compass',L(['عقربه‌ی قرمز شمال و عقربه‌ی سبز قبله را نشان می‌دهد.','شهر را انتخاب کنید یا «موقعیت من» را بزنید تا قبله و اوقات شرعی نمایش داده شود.','برای دقت بیشتر، گوشی را چند بار به شکل عدد 8 حرکت دهید.']),
  L(['The red needle points north, the green one to the qibla.','Choose a city or tap “My location” for qibla and prayer times.','For accuracy, move the phone in a figure 8 a few times.']));
 H('alarm',L(['ساعت را تعیین کنید؛ سه آلارم (همان ساعت، 5 و 10 دقیقه بعد) در ساعت گوشی ساخته می‌شود.','آلارم‌های قبلی را خودتان از لیست آلارم‌ها پاک کنید.','پس از تنظیم، ساعت گوشی را یک بار بررسی کنید.']),

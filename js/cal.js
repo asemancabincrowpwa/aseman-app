@@ -2,7 +2,12 @@
 (function(){
 const HS=2458373,BITS='101110110010010110110101001010110110011001011010110100101010111010010100111011010001011011101000101011101010100101011100',MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 const jdn=x=>Math.floor(Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/864e5)+2440588;
-function hij(x){let d=jdn(x)-HS;if(d<0)return null;for(let i=0;i<BITS.length;i++){const n=BITS[i]=='1'?30:29;if(d<n)return[i%12+1,d+1,n];d-=n}return null}
+const HM=['محرم','صفر','ربیع‌الاول','ربیع‌الثانی','جمادی‌الاول','جمادی‌الثانی','رجب','شعبان','رمضان','شوال','ذی‌القعده','ذی‌الحجه'];
+/* corrections made with the update button: {month index: days its first day moves} */
+let ADJ=ld('hadj',{}),FIX=null;
+const ST=[0];for(const b of BITS)ST.push(ST[ST.length-1]+(b=='1'?30:29));
+const start=i=>ST[i]+(ADJ[i]||0);
+function hij(x){const d=jdn(x)-HS;if(d<start(0)||d>=start(BITS.length))return null;let i=0;while(d>=start(i+1))i++;return[i%12+1,d-start(i)+1,start(i+1)-start(i),i]}
 /* [title, holiday] */
 const P=(o,s)=>s.split(';').forEach(e=>{const h=e[0]=='*',[k,v]=e.slice(h?1:0).split(' ',1).concat(e.slice(e.indexOf(' ')+1));(o[k]=o[k]||[]).push([v,h])});
 const SOL={},LUN={};
@@ -30,19 +35,27 @@ window.calDay=d=>{C[2]=d;render()};window.calMove=a=>{const[y,m]=move(C[0],C[1],
 T.cal={fa:'تقویم',en:'Calendar',ar:'التقويم'};
 PAGES.cal=()=>{C=C||today();const t=today(),x=new Date(),left=mlen(t[0],12)-(t[1]<=6?(t[1]-1)*31:186+(t[1]-7)*30)-t[2]+(t[1]<12?0:0),
  season=['بهار','تابستان','پاییز','زمستان'][Math.floor((t[1]-1)/3)],days=(jDate(t[0]+1,1,1)-jDate(t[0],t[1],t[2]))/864e5-1;
- const sel=events(...C),month=[];for(let d=1;d<=mlen(C[0],C[1]);d++)events(C[0],C[1],d).list.forEach(v=>month.push([d,v]));
+ const sel=events(...C),ht=hij(x),hs=hij(jDate(...C)),ltx=h=>h?`${fa(h[1])} ${HM[h[0]-1]} ${fa(1440+Math.floor(h[3]/12))}`:'',month=[];for(let d=1;d<=mlen(C[0],C[1]);d++)events(C[0],C[1],d).list.forEach(v=>month.push([d,v]));
  const row=(d,v)=>`<div class="ev${v[1]?' off':''}"><b>${fa(d)} ${MN[C[1]-1]}</b> ${v[0]}</div>`;
- return hdr(t_('cal'))+`<div class="card chead" dir="rtl"><div id="cclock">${fa(x.toTimeString().slice(0,8))}</div><div>${x.toLocaleDateString('fa-IR',{weekday:'long'})} ${fa(t[2])} ${MN[t[1]-1]} ${fa(t[0])}</div><small dir="ltr">${x.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</small><div class="cinfo">فصل ${season} · ${fa(Math.round(days))} روز تا پایان سال</div></div>
+ return hdr(t_('cal'))+`<div class="card chead" dir="rtl"><div id="cclock">${fa(x.toTimeString().slice(0,8))}</div><div>${x.toLocaleDateString('fa-IR',{weekday:'long'})} ${fa(t[2])} ${MN[t[1]-1]} ${fa(t[0])}</div><div>${ltx(ht)}</div><small dir="ltr">${x.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</small><div class="cinfo">فصل ${season} · ${fa(Math.round(days))} روز تا پایان سال</div></div>
+ <button class="btn g w" style="margin-bottom:12px" onclick="calFix()">⟳ ${LL('بروزرسانی تقویم','Update calendar')}</button>${FIX!==null&&hs?`<div class="card" dir="rtl" style="text-align:center;line-height:2">${fa(C[2])} ${MN[C[1]-1]} برابر است با <b>${ltx(hs)}</b><br><small>اگر با تقویم رسمی فرق دارد، اصلاح کنید.</small><div class="row" style="justify-content:center"><button class="chip" onclick="calShift(1)">یک روز کمتر</button><button class="chip" onclick="calShift(-1)">یک روز بیشتر</button><button class="chip" onclick="calShift(0)">پیش‌فرض</button></div></div>`:''}
  <div class="card" style="padding:8px">${grid(C[0],C[1],C[2],null,true)}<button class="chip" style="margin-top:6px" onclick="calToday()">امروز</button></div>
  <div class="card" dir="rtl">${sel.list.length?sel.list.map(v=>row(C[2],v)).join(''):`<div class="ev">${fa(C[2])} ${MN[C[1]-1]}: مناسبتی ثبت نشده</div>`}</div>
  <h3 class="s">مناسبت‌های ${MN[C[1]-1]}</h3><div class="card" dir="rtl">${month.map(([d,v])=>row(d,v)).join('')||'—'}</div>`+(hij(jDate(C[0],C[1],1))?'':'<div class="card">تعطیلات قمری برای این سال در دسترس نیست.</div>')};
 const t_=k=>t(k);
 AFTER.cal=()=>{clearInterval(timer);timer=setInterval(()=>{const e=$('#cclock');if(!e)return clearInterval(timer);e.textContent=fa(new Date().toTimeString().slice(0,8))},1000)};
-HP.cal={title:{fa:'تقویم',en:'Calendar'},fa:'• روزهای قرمز تعطیل رسمی‌اند.<br>• روی هر روز بزنید تا مناسبت آن را ببینید.<br>• › و ‹ ماه و » و « سال را عوض می‌کنند.<br>• تاریخ‌های قمری ممکن است با رؤیت هلال یک روز جابه‌جا شوند.',en:'• Red days are official holidays.<br>• Tap a day to see its events.<br>• Arrows change month and year.<br>• Lunar dates can move by a day.'};
+const W=!!A.calData;
+HP.cal={title:{fa:'تقویم',en:'Calendar'},fa:'• روزهای قرمز تعطیل رسمی‌اند.<br>• روی هر روز بزنید تا مناسبت آن را ببینید.<br>• › و ‹ ماه و » و « سال را عوض می‌کنند.<br>• تاریخ‌های قمری ممکن است با رؤیت هلال یک روز جابه‌جا شوند.<br>• با دکمه‌ی «بروزرسانی تقویم» می‌توانید تقویم را آپدیت کنید.'+(W?'<br>• شما می‌توانید ویجت تقویم را به صفحه‌ی اصلی گوشی خود اضافه کنید تا راحت‌تر در دسترستان باشد.':''),en:'• Red days are official holidays.<br>• Tap a day to see its events.<br>• › ‹ change the month, » « the year.<br>• Lunar dates can move by a day with the moon sighting.<br>• Use “Update calendar” to correct them.'+(W?'<br>• You can add the calendar widget to your home screen.':'')};
 /* tile next to the compass */
 if(!DEF.includes('cal')){DEF.splice(DEF.indexOf('compass')+1,0,'cal');TL.cal=['notes','#e8456b','تعطیلات · مناسبت‌ها',"go('cal')"]}
 const ha=AFTER.home;AFTER.home=a=>{ha&&ha(a);const i=document.querySelector('.tile[data-id=cal] .ic');if(i)i.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg>'};
 /* the Android widget gets its holidays from here */
-if(A.calData){const y=today()[0],o={};for(const Y of[y,y+1])for(let m=1;m<=12;m++)for(let d=1;d<=mlen(Y,m);d++){const e=events(Y,m,d);if(e.list.length)o[Y+'-'+z2(m)+'-'+z2(d)]=[e.list.some(v=>v[1])?1:0,e.list[0][0]]}A.calData(JSON.stringify(o))}
+function pushWidget(){if(!A.calData)return;const y=today()[0],o={};for(const Y of[y,y+1])for(let m=1;m<=12;m++)for(let d=1;d<=mlen(Y,m);d++){const e=events(Y,m,d);if(e.list.length)o[Y+'-'+z2(m)+'-'+z2(d)]=[e.list.some(v=>v[1])?1:0,e.list[0][0]]}A.calData(JSON.stringify(o))}
+pushWidget();
+window.calFix=()=>{const h=hij(jDate(...C));FIX=FIX===null&&h?h[3]:null;render()};
+window.calShift=n=>{if(n)ADJ[FIX]=Math.max(-2,Math.min(2,(ADJ[FIX]||0)+n));else ADJ={};sv('hadj',ADJ);pushWidget();render()};
+/* a tap on the home-screen widget lands here */
+window.openCal=()=>{document.querySelectorAll('.sheet,#hlp,#jcal').forEach(e=>e.remove());if(stack[stack.length-1]!='cal'){stack=['home','cal']}C=today();render()};
+if(location.hash=='#cal')openCal();
 if(stack.length==1)render();
 })();

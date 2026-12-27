@@ -100,3 +100,6 @@ window.flSync=function(){const x=$('#bf'),y=$('#bt');if(!x||!y)return;const code
 document.addEventListener('input',e=>{if(e.target.id=='bf'||e.target.id=='bt')flSync()});
 if(stack[stack.length-1]=='home')render();
 setInterval(flTick,1000);
+/* lock screen (Android) */
+function flNote(){if(!A.flight)return;const r=flAps(),on=FL.start&&FL.dur;A.flight(on?String(FL.start):'0',on?FL.dur:0,r?apName(r[0][0])+' ← '+apName(r[1][0]):LL('پرواز','Flight'))}
+['flStart','flStop','flClear','flNudge'].forEach(n=>{const o=window[n];window[n]=function(a){o(a);flNote()}});

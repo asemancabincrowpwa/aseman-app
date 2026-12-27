@@ -69,6 +69,6 @@ const F=window.fetch.bind(window),AWC='https://aviationweather.gov/api/data/';
 /* keep the browser's install offer until the app is ready to show it */
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();IOS.prompt=e;window.dispatchEvent(new Event('can-install'))});
 window.fetch=(u,o)=>{if(typeof u=='string'&&u.startsWith(AWC))return F('awc/'+u.slice(AWC.length),o).then(r=>r.ok?r:F(u,o));return F(u,o)};
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 })();
