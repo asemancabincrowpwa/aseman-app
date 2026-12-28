@@ -1,4 +1,4 @@
-const APP_VER='1.8';
+const APP_VER='1.9';
 const A=window.Android||{};
 const $=s=>document.querySelector(s);
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -151,7 +151,7 @@ window.AFTER={annd(){document.querySelectorAll('.f').forEach(e=>{e.contentEditab
 window.PAGES={};
 /* ---------- Help (content in help.js) ---------- */
 window.HP={};
-function helpKey(){const p=stack[stack.length-1];return {cal:'cal',home:'home',ann:'ann',annd:'ann',wx:'wx',rep:'rep',repf:'rep',docs:'docs',dpg:'docs',lib:'lib',pax:'pax',notes:'notes',compass:'compass',alarm:'alarm',set:'set',annedit:'annedit',annedp:'annedit'}[p]||'home'}
+function helpKey(){const p=stack[stack.length-1];return {sched:'sched',cal:'cal',home:'home',ann:'ann',annd:'ann',wx:'wx',rep:'rep',repf:'rep',docs:'docs',dpg:'docs',lib:'lib',pax:'pax',notes:'notes',compass:'compass',alarm:'alarm',set:'set',annedit:'annedit',annedp:'annedit'}[p]||'home'}
 window.showHelp=function(){
  const k=helpKey(),h=(HP[k]||HP.home);if($('#hlp'))return;
  const d=document.createElement('div');d.id='hlp';d.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end';
