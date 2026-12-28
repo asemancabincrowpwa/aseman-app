@@ -32,22 +32,41 @@ const na=AFTER.notes;AFTER.notes=a=>{na&&na(a);const first=document.querySelecto
 /* calendar page */
 let C=null,timer=0;
 window.calDay=d=>{C[2]=d;render()};window.calMove=a=>{const[y,m]=move(C[0],C[1],a);C=[y,m,1];render()};window.calToday=()=>{C=today();render()};
-T.cal={fa:'تقویم',en:'Calendar',ar:'التقويم'};
-PAGES.cal=()=>{C=C||today();const t=today(),x=new Date(),left=mlen(t[0],12)-(t[1]<=6?(t[1]-1)*31:186+(t[1]-7)*30)-t[2]+(t[1]<12?0:0),
- season=['بهار','تابستان','پاییز','زمستان'][Math.floor((t[1]-1)/3)],days=(jDate(t[0]+1,1,1)-jDate(t[0],t[1],t[2]))/864e5-1;
- const sel=events(...C),ht=hij(x),hs=hij(jDate(...C)),ltx=h=>h?`${fa(h[1])} ${HM[h[0]-1]} ${fa(1440+Math.floor(h[3]/12))}`:'',month=[];for(let d=1;d<=mlen(C[0],C[1]);d++)events(C[0],C[1],d).list.forEach(v=>month.push([d,v]));
- const row=(d,v)=>`<div class="ev${v[1]?' off':''}"><b>${fa(d)} ${MN[C[1]-1]}</b> ${v[0]}</div>`;
- return hdr(t_('cal'),`<button class="btn" style="background:#2f7bff;color:#fff;font-size:12px;padding:8px 12px;width:auto;white-space:nowrap;border-radius:12px" onclick="calUpdate()" ${BUSY?'disabled':''}>${BUSY?LL('در حال دریافت…','Updating…'):LL('بروزرسانی تقویم','Update calendar')}</button>`)+`<div class="card chead" dir="rtl"><div style="font-size:18px;font-weight:700">${x.toLocaleDateString('fa-IR',{weekday:'long'})}</div><div style="font-size:76px;font-weight:900;line-height:1.15">${fa(t[2])}</div><div style="font-size:28px;font-weight:800;margin-bottom:8px">${MN[t[1]-1]} ${fa(t[0])}</div><div>${ltx(ht)}</div><small dir="ltr">${x.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</small><div class="cinfo">فصل ${season} · ${fa(Math.round(days))} روز تا پایان سال</div></div>
- ${ld('hmonAt',0)?`<div style="text-align:center;font-size:12px;opacity:.6;margin-bottom:12px">${LL('آخرین بروزرسانی','Last update')}: ${new Date(ld('hmonAt',0)).toLocaleDateString(S.ui=='fa'?'fa-IR':'en-GB')}</div>`:''}
- <div class="card" style="padding:8px">${grid(C[0],C[1],C[2],null,true)}<button class="chip" style="margin-top:6px" onclick="calToday()">امروز</button></div>
- <div class="card" dir="rtl">${sel.list.length?sel.list.map(v=>row(C[2],v)).join(''):`<div class="ev">${fa(C[2])} ${MN[C[1]-1]}: مناسبتی ثبت نشده</div>`}</div>
- <h3 class="s">مناسبت‌های ${MN[C[1]-1]}</h3><div class="card" dir="rtl">${month.map(([d,v])=>row(d,v)).join('')||'—'}</div>`+(hij(jDate(C[0],C[1],1))?'':'<div class="card">تعطیلات قمری برای این سال در دسترس نیست.</div>')};
+T.cal={fa:'تقویم پرواز',en:'Flight calendar',ar:'التقويم'};
+/* the personal schedule, merged by Jalali date so earlier months stay available */
+const COLS=['ShamsiDate','Week day','Schedule','Std','Sta','Route'],ck=c=>String(c).replace(/\s/g,'').toLowerCase();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+window.flImport=text=>{const all=String(text||'').split('\n').map(l=>l.split('\t')),h=all.findIndex(r=>{const k=r.map(ck);return COLS.every(n=>k.includes(ck(n)))});if(h<0)return false;
+ const at=COLS.map(n=>all[h].map(ck).indexOf(ck(n))),got={};let last='';
+ for(const r of all.slice(h+1)){const v=at.map(i=>(r[i]||'').trim()),m=/^(1[34]\d\d)\/(\d\d?)\/(\d\d?)$/.exec(v[0]);
+  if(m){last=m[1]+'-'+z2(+m[2])+'-'+z2(+m[3]);got[last]=got[last]||[]}else if(v[0]||!last||r.length!=all[h].length||!v[2])continue;
+  if(v[2]||v[3]||v[5])got[last].push(v)}
+ const keys=Object.keys(got).sort();if(!keys.length)return false;
+ sv('flsch',Object.assign(ld('flsch',{}),got));const p=keys[0].split('-').map(Number);C=[p[0],p[1],1];return true};
+{const old=ld('sched',null);if(old){flImport(old.t);C=null;sv('sched',null)}}
+window.flDay=d=>{const k=C[0]+'-'+z2(C[1])+'-'+z2(d),rows=ld('flsch',{})[k]||[];if(!rows.length||$('#hlp'))return;
+ const o=document.createElement('div');o.id='hlp';o.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
+ o.innerHTML=`<div class="card" style="background:var(--bg2);width:100%;max-height:80%;overflow:auto;margin:0">${rows.map(v=>`<table dir="ltr" style="width:100%;border-collapse:collapse;margin-bottom:12px">${COLS.map((n,i)=>`<tr style="border-bottom:1px solid #8883"><th style="text-align:left;padding:8px 4px;opacity:.6;white-space:nowrap">${n}</th><td dir="auto" style="padding:8px 4px;text-align:right;font-weight:700">${esc(v[i]||'—')}</td></tr>`).join('')}</table>`).join('')}<button class="btn w" onclick="$('#hlp').remove()">${LL('بستن','Close')}</button></div>`;
+ o.onclick=e=>{if(e.target==o)o.remove()};document.body.appendChild(o)};
+function flTable(y,m,a,b,sch,t){let cells='';for(let d=a;d<=b;d++){const x=jDate(y,m,d),rows=sch[y+'-'+z2(m)+'-'+z2(d)]||[],code=rows.map(v=>v[2]).filter(Boolean).join(' '),fly=/\d/.test(code),off=events(y,m,d).off,now=t[0]==y&&t[1]==m&&t[2]==d;
+  cells+=`<button class="fc${fly?' fly':code?' duty':''}${off?' off':''}${now?' now':''}" onclick="flDay(${d})"><small>${['ی','د','س','چ','پ','ج','ش'][x.getDay()]}</small><b>${fa(d)}</b><span dir="ltr">${esc(code)}</span></button>`}
+ return `<div class="ft">${LL(`از ${fa(a)} تا ${fa(b)} ${MN[m-1]}`,`${a}–${b} ${MN[m-1]}`)}</div><div class="fg" dir="rtl">${cells}</div>`}
+PAGES.cal=()=>{C=C||today();const t=today(),x=new Date(),ht=hij(x),ltx=h=>h?`${fa(h[1])} ${HM[h[0]-1]} ${fa(1440+Math.floor(h[3]/12))}`:'',[y,m]=C,sch=ld('flsch',{}),len=mlen(y,m),
+ nb=(a,l)=>`<button class="cn" onclick="calMove(${a})">${l}</button>`;
+ return hdr(t_('cal'),`<button class="btn" style="background:#2f7bff;color:#fff;font-size:12px;padding:8px 12px;width:auto;white-space:nowrap;border-radius:12px" onclick="calUpdate()" ${BUSY?'disabled':''}>${BUSY?LL('در حال دریافت…','Updating…'):LL('بروزرسانی تقویم','Update calendar')}</button>`)+
+ `<div class="card ftop" dir="rtl"><div><b>${x.toLocaleDateString('fa-IR',{weekday:'long'})} ${fa(t[2])} ${MN[t[1]-1]} ${fa(t[0])}</b></div><small>${ltx(ht)} · <span dir="ltr">${x.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</span></small></div>
+ <div class="card" style="padding:8px"><div class="ch" dir="rtl">${nb(-12,'»')}${nb(-1,'›')}<b>${MN[m-1]} ${fa(y)}</b><button class="chip" onclick="calToday()">امروز</button>${nb(1,'‹')}${nb(12,'«')}</div>${flTable(y,m,1,15,sch,t)}${flTable(y,m,16,len,sch,t)}</div>`+
+ (A.calData?'':`<button class="btn w" onclick="go('sched')">${LL('افزودن برنامه‌ی پروازی','Add my schedule')}</button>`)};
+document.head.insertAdjacentHTML('beforeend',`<style>.ftop{padding:8px 12px;margin-bottom:8px;text-align:center}.ft{text-align:center;font-weight:800;font-size:13px;margin:6px 0 4px}.fg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.fc{position:relative;height:48px;border:1px solid #8885;border-radius:10px;background:transparent;color:inherit;font:inherit;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.fc b{font-size:17px;line-height:1.2;min-width:24px;border-radius:12px}.fc small{position:absolute;top:2px;right:5px;font-size:9px;opacity:.55}.fc span{font-size:10px;font-weight:700;white-space:nowrap;line-height:1.3}
+.fc.duty{background:rgba(245,165,36,.25)}.fc.fly{background:#2f7bff;color:#fff;border-color:#2f7bff}.fc.off b{color:#e5484d}.fc.off{border-color:#e5484d}.fc.fly.off b{background:#fff}.fc.now{box-shadow:0 0 0 2.5px #19c37d}</style>`);
 const t_=k=>t(k);
 
 const W=!!A.calData;
-HP.cal={title:{fa:'تقویم',en:'Calendar'},fa:'• روزهای قرمز تعطیل رسمی‌اند.<br>• روی هر روز بزنید تا مناسبت آن را ببینید.<br>• › و ‹ ماه و » و « سال را عوض می‌کنند.<br>• تاریخ‌های قمری ممکن است با رؤیت هلال یک روز جابه‌جا شوند.<br>• با دکمه‌ی «بروزرسانی تقویم» و اتصال اینترنت می‌توانید تقویم را آپدیت کنید.'+(W?'<br>• شما می‌توانید ویجت تقویم را به صفحه‌ی اصلی گوشی خود اضافه کنید تا راحت‌تر در دسترستان باشد.':''),en:'• Red days are official holidays.<br>• Tap a day to see its events.<br>• › ‹ change the month, » « the year.<br>• Lunar dates can move by a day with the moon sighting.<br>• Use “Update calendar” while online to correct them.'+(W?'<br>• You can add the calendar widget to your home screen.':'')};
+HP.cal={title:{fa:'تقویم پرواز',en:'Flight calendar'},fa:'• هر ماه دو جدول ۱۵ روزه دارد.<br>• خانه‌های آبی روز پرواز و خانه‌های زرد سایر وضعیت‌ها هستند.<br>• عدد قرمز یعنی تعطیل.<br>• روی روزی که برنامه دارد بزنید تا جزئیات آن را ببینید.<br>• برای افزودن برنامه، '+(W?'در ACMS وارد صفحه‌ی برنامه‌ی خود شوید و دکمه‌ی «برنامه» را بزنید.':'دکمه‌ی «افزودن برنامه‌ی پروازی» را بزنید.')+'<br>• › و ‹ ماه و » و « سال را عوض می‌کنند و برنامه‌های قبلی می‌مانند.<br>• «بروزرسانی تقویم» با اینترنت تاریخ‌های قمری را به‌روز می‌کند.'+(W?'<br>• می‌توانید ویجت تقویم را به صفحه‌ی اصلی گوشی اضافه کنید.':''),en:'• Two 15-day tables per month.<br>• Blue: flight; amber: other duty; red number: holiday.<br>• Tap a day for details.<br>• Add your schedule from your ACMS schedule page.'};
 /* tile next to the compass */
-if(!DEF.includes('cal')){DEF.splice(DEF.indexOf('compass')+1,0,'cal');TL.cal=['notes','#e8456b','تعطیلات · مناسبت‌ها',"go('cal')"]}
+if(!DEF.includes('cal')){DEF.splice(DEF.indexOf('compass')+1,0,'cal');TL.cal=['notes','#e8456b','برنامه‌ی پروازی',"go('cal')"]}
 const ha=AFTER.home;AFTER.home=a=>{ha&&ha(a);const i=document.querySelector('.tile[data-id=cal] .ic');if(i)i.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg>'};
 /* the Android widget gets its holidays from here */
 function pushWidget(){if(!A.calData)return;const y=today()[0],o={};for(const Y of[y,y+1])for(let m=1;m<=12;m++)for(let d=1;d<=mlen(Y,m);d++){const e=events(Y,m,d);if(e.list.length)o[Y+'-'+z2(m)+'-'+z2(d)]=[e.list.some(v=>v[1])?1:0,e.list[0][0]]}A.calData(JSON.stringify(o))}
