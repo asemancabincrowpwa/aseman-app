@@ -36,40 +36,57 @@ T.cal={fa:'تقویم پرواز',en:'Flight calendar',ar:'التقويم'};
 /* the personal schedule, merged by Jalali date so earlier months stay available */
 const COLS=['ShamsiDate','Week day','Schedule','Std','Sta','Route'],ck=c=>String(c).replace(/\s/g,'').toLowerCase();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-window.flImport=text=>{const all=String(text||'').split('\n').map(l=>l.split('\t')),h=all.findIndex(r=>{const k=r.map(ck);return COLS.every(n=>k.includes(ck(n)))});if(h<0)return false;
+window.flImport=text=>{const all=String(text||'').split('\n').map(l=>l.split('\t')),h=all.findIndex(r=>{const k=r.map(ck);return COLS.every(n=>k.includes(ck(n)))});if(h<0)return flLoose(text);
  const at=COLS.map(n=>all[h].map(ck).indexOf(ck(n))),got={};let last='';
  for(const r of all.slice(h+1)){const v=at.map(i=>(r[i]||'').trim()),m=/^(1[34]\d\d)\/(\d\d?)\/(\d\d?)$/.exec(v[0]);
   if(m){last=m[1]+'-'+z2(+m[2])+'-'+z2(+m[3]);got[last]=got[last]||[]}else if(v[0]||!last||r.length!=all[h].length||!v[2])continue;
   if(v[2]||v[3]||v[5])got[last].push(v)}
- const keys=Object.keys(got).sort();if(!keys.length)return false;
- sv('flsch',Object.assign(ld('flsch',{}),got));const p=keys[0].split('-').map(Number);C=[p[0],p[1],1];return true};
+ const keys=Object.keys(got).sort();if(!keys.length)return flLoose(text);
+ return flSave(got)};
+function flSave(got){const keys=Object.keys(got).sort();
+ sv('flsch',Object.assign(ld('flsch',{}),got));const p=keys[0].split('-').map(Number);C=[p[0],p[1],1];pushWidget();return true}
+function flLoose(text){const s=String(text||'');if(!/schedule/i.test(s))return false;const re=/1[34]\d\d\/\d\d?\/\d\d?/g,hit=[...s.matchAll(re)],got={};
+ hit.forEach((m,i)=>{let c=s.slice(m.index+m[0].length,i+1<hit.length?hit[i+1].index:m.index+160).replace(/\d\d?\/\d\d?\/\d{4}/g,' ');
+  const wd=(c.match(/(?:(?:یک|دو|سه|چهار|پنج)[\s\u200c]*)?شنبه|جمعه/)||[''])[0];c=c.replace(wd,' ');const tm=c.match(/\b\d\d?:\d\d\b/g)||[],rt=(c.match(/[A-Z]{3}(?:\s*-\s*[A-Z]{3})+/)||[''])[0];
+  c=c.replace(rt,' ').replace(/\b\d\d?:\d\d\b/g,' ').trim();const code=(c.match(/^[A-Za-z0-9~()\/+_.-]+/)||[''])[0],p=m[0].split('/'),k=p[0]+'-'+z2(+p[1])+'-'+z2(+p[2]);
+  got[k]=got[k]||[];if(code||rt)got[k].push([m[0],wd,code,tm[0]||'',tm[1]||'',rt])});
+ return hit.length>2?flSave(got):false}
+
 {const old=ld('sched',null);if(old){flImport(old.t);C=null;sv('sched',null)}}
 window.flDay=d=>{const k=C[0]+'-'+z2(C[1])+'-'+z2(d),rows=ld('flsch',{})[k]||[];if(!rows.length||$('#hlp'))return;
  const o=document.createElement('div');o.id='hlp';o.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
  o.innerHTML=`<div class="card" style="background:var(--bg2);width:100%;max-height:80%;overflow:auto;margin:0">${rows.map(v=>`<table dir="ltr" style="width:100%;border-collapse:collapse;margin-bottom:12px">${COLS.map((n,i)=>`<tr style="border-bottom:1px solid #8883"><th style="text-align:left;padding:8px 4px;opacity:.6;white-space:nowrap">${n}</th><td dir="auto" style="padding:8px 4px;text-align:right;font-weight:700">${esc(v[i]||'—')}</td></tr>`).join('')}</table>`).join('')}<button class="btn w" onclick="$('#hlp').remove()">${LL('بستن','Close')}</button></div>`;
  o.onclick=e=>{if(e.target==o)o.remove()};document.body.appendChild(o)};
-function flTable(y,m,a,b,sch,t){let cells='';for(let d=a;d<=b;d++){const x=jDate(y,m,d),rows=sch[y+'-'+z2(m)+'-'+z2(d)]||[],code=rows.map(v=>v[2]).filter(Boolean).join(' '),fly=/\d/.test(code),off=events(y,m,d).off,now=t[0]==y&&t[1]==m&&t[2]==d;
-  cells+=`<button class="fc${fly?' fly':code?' duty':''}${off?' off':''}${now?' now':''}" onclick="flDay(${d})"><small>${['ی','د','س','چ','پ','ج','ش'][x.getDay()]}</small><b>${fa(d)}</b><span dir="ltr">${esc(code)}</span></button>`}
- return `<div class="ft">${LL(`از ${fa(a)} تا ${fa(b)} ${MN[m-1]}`,`${a}–${b} ${MN[m-1]}`)}</div><div class="fg" dir="rtl">${cells}</div>`}
+const WDN=['ش','ی','د','س','چ','پ','ج'];
+function flTable(y,m,a,b,sch,t){let cells='<span></span>'.repeat((jDate(y,m,a).getDay()+1)%7);
+ for(let d=a;d<=b;d++){const rows=sch[y+'-'+z2(m)+'-'+z2(d)]||[],code=rows.map(v=>v[2]).filter(Boolean).join(' '),fly=/\d/.test(code),off=events(y,m,d).off,now=t[0]==y&&t[1]==m&&t[2]==d;
+  cells+=`<button class="fc${fly?' fly':code?' duty':''}${off?' off':''}${now?' now':''}" onclick="flDay(${d})"><b>${fa(d)}</b>${code.replace('(',' (').split(/[~\s]+/).filter(Boolean).slice(0,3).map(p=>`<span dir="ltr"${p.length>5?' class="sm"':''}>${esc(p)}</span>`).join('')}</button>`}
+ return `<div class="card fbox"><div class="ft">${LL(`از ${fa(a)} تا ${fa(b)} ${MN[m-1]}`,`${a}–${b} ${MN[m-1]}`)}</div><div class="fg" dir="rtl">${WDN.map((w,i)=>`<i${i==6?' class="fri"':''}>${w}</i>`).join('')}${cells}</div></div>`}
 PAGES.cal=()=>{C=C||today();const t=today(),x=new Date(),ht=hij(x),ltx=h=>h?`${fa(h[1])} ${HM[h[0]-1]} ${fa(1440+Math.floor(h[3]/12))}`:'',[y,m]=C,sch=ld('flsch',{}),len=mlen(y,m),
  nb=(a,l)=>`<button class="cn" onclick="calMove(${a})">${l}</button>`;
  return hdr(t_('cal'),`<button class="btn" style="background:#2f7bff;color:#fff;font-size:12px;padding:8px 12px;width:auto;white-space:nowrap;border-radius:12px" onclick="calUpdate()" ${BUSY?'disabled':''}>${BUSY?LL('در حال دریافت…','Updating…'):LL('بروزرسانی تقویم','Update calendar')}</button>`)+
  `<div class="card ftop" dir="rtl"><div><b>${x.toLocaleDateString('fa-IR',{weekday:'long'})} ${fa(t[2])} ${MN[t[1]-1]} ${fa(t[0])}</b></div><small>${ltx(ht)} · <span dir="ltr">${x.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</span></small></div>
- <div class="card" style="padding:8px"><div class="ch" dir="rtl">${nb(-12,'»')}${nb(-1,'›')}<b>${MN[m-1]} ${fa(y)}</b><button class="chip" onclick="calToday()">امروز</button>${nb(1,'‹')}${nb(12,'«')}</div>${flTable(y,m,1,15,sch,t)}${flTable(y,m,16,len,sch,t)}</div>`+
+ <div class="fnav" dir="rtl"><button class="y" onclick="calMove(-12)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M6 5l7 7-7 7M13 5l7 7-7 7"/></svg></button><button class="mo" onclick="calMove(-1)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M9 5l7 7-7 7"/></svg></button><button class="ti" onclick="calToday()"><b>${MN[m-1]} ${fa(y)}</b><small>${LL('امروز','Today')}</small></button><button class="mo" onclick="calMove(1)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M15 5l-7 7 7 7"/></svg></button><button class="y" onclick="calMove(12)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M11 5l-7 7 7 7M18 5l-7 7 7 7"/></svg></button></div>${flTable(y,m,1,15,sch,t)}${flTable(y,m,16,len,sch,t)}
+ <details class="card fev" dir="rtl"><summary>مناسبت‌های ${MN[m-1]}</summary>${Array.from({length:len},(_,i)=>events(y,m,i+1).list.map(v=>`<div class="ev${v[1]?' off':''}"><b>${fa(i+1)} ${MN[m-1]}</b> ${v[0]}</div>`).join('')).join('')||'—'}</details>`+
  (A.calData?'':`<button class="btn w" onclick="go('sched')">${LL('افزودن برنامه‌ی پروازی','Add my schedule')}</button>`)};
-document.head.insertAdjacentHTML('beforeend',`<style>.ftop{padding:8px 12px;margin-bottom:8px;text-align:center}.ft{text-align:center;font-weight:800;font-size:13px;margin:6px 0 4px}.fg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-.fc{position:relative;height:48px;border:1px solid #8885;border-radius:10px;background:transparent;color:inherit;font:inherit;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
-.fc b{font-size:17px;line-height:1.2;min-width:24px;border-radius:12px}.fc small{position:absolute;top:2px;right:5px;font-size:9px;opacity:.55}.fc span{font-size:10px;font-weight:700;white-space:nowrap;line-height:1.3}
-.fc.duty{background:rgba(245,165,36,.25)}.fc.fly{background:#2f7bff;color:#fff;border-color:#2f7bff}.fc.off b{color:#e5484d}.fc.off{border-color:#e5484d}.fc.fly.off b{background:#fff}.fc.now{box-shadow:0 0 0 2.5px #19c37d}</style>`);
+document.head.insertAdjacentHTML('beforeend',`<style>.ftop{padding:8px 12px;margin-bottom:8px;text-align:center}.ft{text-align:center;font-weight:800;font-size:13px;margin-bottom:3px}.fbox{padding:7px 5px;margin-bottom:14px}.fg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.fg i{font-style:normal;text-align:center;font-size:12px;font-weight:700;opacity:.65}.fg i.fri{color:#e5484d;opacity:1}
+.fc{height:54px;min-width:0;border:1px solid #8885;border-radius:9px;background:transparent;color:inherit;font:inherit;padding:1px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;line-height:1.1}
+.fc b{font-size:14px;min-width:21px;border-radius:11px}.fc span{font-size:12.5px;font-weight:800;white-space:nowrap}.fc span.sm{font-size:9.5px}
+.fc.duty{background:rgba(245,165,36,.3)}.fc.fly{background:#2f7bff;color:#fff;border-color:#2f7bff}.fc.off b{color:#e5484d}.fc.off{border-color:#e5484d}.fc.fly.off b{background:#fff}.fc.now{box-shadow:0 0 0 2.5px #19c37d}
+.fnav{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}.fnav button{border:0;font:inherit;cursor:pointer}.fnav .mo,.fnav .y{direction:ltr}.fnav .mo{width:44px;height:44px;border-radius:50%;background:#2f7bff;color:#fff;font-size:26px;line-height:1}.fnav .y{width:34px;height:34px;border-radius:50%;background:rgba(47,123,255,.15);color:#2f7bff;font-size:18px}
+.fnav .ti{min-width:130px;background:var(--bg2);color:inherit;border-radius:22px;padding:3px 10px;display:flex;flex-direction:column;align-items:center;box-shadow:0 3px 10px rgba(10,37,96,.15)}.fnav .ti b{font-size:17px}.fnav .ti small{font-size:10px;color:#2f7bff}.fev summary{font-weight:800;text-align:center;cursor:pointer}</style>`);
 const t_=k=>t(k);
 
 const W=!!A.calData;
-HP.cal={title:{fa:'تقویم پرواز',en:'Flight calendar'},fa:'• هر ماه دو جدول ۱۵ روزه دارد.<br>• خانه‌های آبی روز پرواز و خانه‌های زرد سایر وضعیت‌ها هستند.<br>• عدد قرمز یعنی تعطیل.<br>• روی روزی که برنامه دارد بزنید تا جزئیات آن را ببینید.<br>• برای افزودن برنامه، '+(W?'در ACMS وارد صفحه‌ی برنامه‌ی خود شوید و دکمه‌ی «برنامه» را بزنید.':'دکمه‌ی «افزودن برنامه‌ی پروازی» را بزنید.')+'<br>• › و ‹ ماه و » و « سال را عوض می‌کنند و برنامه‌های قبلی می‌مانند.<br>• «بروزرسانی تقویم» با اینترنت تاریخ‌های قمری را به‌روز می‌کند.'+(W?'<br>• می‌توانید ویجت تقویم را به صفحه‌ی اصلی گوشی اضافه کنید.':''),en:'• Two 15-day tables per month.<br>• Blue: flight; amber: other duty; red number: holiday.<br>• Tap a day for details.<br>• Add your schedule from your ACMS schedule page.'};
+HP.cal={title:{fa:'تقویم پرواز',en:'Flight calendar'},fa:'• هر ماه دو جدول ۱۵ روزه دارد و مناسبت‌ها پایین جدول دوم باز می‌شوند.<br>• خانه‌های آبی روز پرواز و خانه‌های زرد سایر وضعیت‌ها هستند.<br>• عدد قرمز یعنی تعطیل.<br>• روی روزی که برنامه دارد بزنید تا جزئیات آن را ببینید.<br>• برای افزودن برنامه، '+(W?'در ACMS وارد صفحه‌ی برنامه‌ی خود شوید و دکمه‌ی «برنامه» را بزنید.':'دکمه‌ی «افزودن برنامه‌ی پروازی» را بزنید.')+'<br>• › و ‹ ماه و » و « سال را عوض می‌کنند و برنامه‌های قبلی می‌مانند.<br>• «بروزرسانی تقویم» با اینترنت تاریخ‌های قمری را به‌روز می‌کند.'+(W?'<br>• ویجت «برنامه‌ی پرواز» را به صفحه‌ی اصلی گوشی اضافه کنید تا ۱۵ روز جاری را ببینید.':''),en:'• Two 15-day tables per month.<br>• Blue: flight; amber: other duty; red number: holiday.<br>• Tap a day for details.<br>• Add your schedule from your ACMS schedule page.'};
 /* tile next to the compass */
 if(!DEF.includes('cal')){DEF.splice(DEF.indexOf('compass')+1,0,'cal');TL.cal=['notes','#e8456b','برنامه‌ی پروازی',"go('cal')"]}
 const ha=AFTER.home;AFTER.home=a=>{ha&&ha(a);const i=document.querySelector('.tile[data-id=cal] .ic');if(i)i.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg>'};
 /* the Android widget gets its holidays from here */
-function pushWidget(){if(!A.calData)return;const y=today()[0],o={};for(const Y of[y,y+1])for(let m=1;m<=12;m++)for(let d=1;d<=mlen(Y,m);d++){const e=events(Y,m,d);if(e.list.length)o[Y+'-'+z2(m)+'-'+z2(d)]=[e.list.some(v=>v[1])?1:0,e.list[0][0]]}A.calData(JSON.stringify(o))}
+function pushWidget(){if(!A.calData)return;const t=today(),sch=ld('flsch',{}),out=[],iso=x=>x.getFullYear()+'-'+z2(x.getMonth()+1)+'-'+z2(x.getDate());
+ for(let n=-1;n<=11;n++){const[y,m]=move(t[0],t[1],n),len=mlen(y,m);for(const[a,b]of[[1,15],[16,len]]){const days=[];for(let d=a;d<=b;d++){const code=(sch[y+'-'+z2(m)+'-'+z2(d)]||[]).map(v=>v[2]).filter(Boolean).join(' ');days.push([fa(d),code,events(y,m,d).off?1:0,iso(jDate(y,m,d))])}
+  out.push({title:fa(a)+' تا '+fa(b)+' '+MN[m-1]+' '+fa(y),lead:(jDate(y,m,a).getDay()+1)%7,days})}}
+ A.calData(JSON.stringify(out))}
 pushWidget();
 /* Iran's lunar month starts as published on time.ir (collected weekly by AryanHamedani/jalali-calendar, MIT) */
 const HURL='https://raw.githubusercontent.com/AryanHamedani/jalali-calendar/main/events/hijri-months.json';
