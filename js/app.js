@@ -1,4 +1,4 @@
-const APP_VER='1.6';
+const APP_VER='1.7';
 const A=window.Android||{};
 const $=s=>document.querySelector(s);
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -122,9 +122,10 @@ function tileOrder(){if(!S.swap05){const o=S.order;if(o){const i=o.indexOf('comp
  document.addEventListener('contextmenu',e=>{if(e.target.closest('.tile'))e.preventDefault()});
 })();
 function Home(){
- return `<div class="hfix"><div class="aab"><div class="aal"><img src="img/aa-mark.png" alt="" class="aam"><img src="img/aa-word.png" alt="هواپیمایی آسمان · Iran Aseman Airlines" class="aaw"></div>
- <div class="aas"><div class="aat"><b dir="ltr">CABIN CREW</b><i></i><span dir="rtl">مهمانداران هواپیما</span></div>
- <div class="aah" onclick="go('set')"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div></div></div>
+ return `<div class="hfix"><div class="hero" style="gap:12px;padding:12px 14px;background:linear-gradient(135deg,#0a2560 0%,#17459f 50%,#3079ee 100%)"><img src="img/hat128.png" style="width:48px;height:48px;border-radius:13px;flex:none;display:block;box-shadow:0 4px 12px rgba(0,0,0,.25)">
+ <div style="flex:1;min-width:0;direction:ltr;text-align:start"><div style="font-family:AsemanEN,AsemanFA,sans-serif;font-style:italic;font-weight:700;font-size:21px;letter-spacing:.02em;line-height:1.2;white-space:nowrap;text-align:${S.ui=='fa'?'right':'left'}">Aseman <span style="color:#fff">Cabin Crew</span></div>
+ <div style="font-family:AsemanEN,AsemanFA,sans-serif;font-weight:700;font-size:11px;opacity:.9;margin-top:4px;direction:${S.ui=='fa'?'rtl':'ltr'};text-align:start">${LL('مهمانداران شرکت هواپیمایی آسمان','Aseman Airlines cabin crew')}</div></div>
+ <div class="hb" onclick="go('set')" style="width:34px;height:34px;min-width:34px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div></div>
  ${window.FlightTile?FlightTile():''}</div>
  <div class="hscroll"><div class="grid">${tileOrder().map(id=>`<div class="tile" data-id="${id}" style="--c:${TL[id][1]}" onclick="${TL[id][3]}"><div class="ic">${ic(TL[id][0])}</div><b>${t(id)}</b><small>${TL[id][2]}</small></div>`).join('')}</div></div>`;
 }
