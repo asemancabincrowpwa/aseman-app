@@ -15,8 +15,9 @@ const h0=AFTER.home;AFTER.home=a=>{h0&&h0(a);const set=(id,p)=>{const i=document
  set('acms1',cal+'<circle cx="17" cy="15" r="2.4"/><path d="M12.8 22a4.3 4.3 0 0 1 8.4 0"/>');const f=document.querySelector('.tile[data-id=acms2] .ic');if(f)f.innerHTML='<span style="display:block;width:30px;height:30px;background:currentColor;-webkit-mask:url(img/fleet.png) center/contain no-repeat;mask:url(img/fleet.png) center/contain no-repeat"></span>'};
 /* notes and flight calendar share a row, the rest follows in a fixed order */
 const WANT=['ann','wx','alarm','pax','notes','cal','acms1','acms2','rep','lib','portal','compass'],
- NOAL=['ann','wx','notes','cal','acms1','pax','rep','lib','portal','compass'];
+ NOAL=['ann','wx','notes','cal','acms1','lib','rep','portal','pax','compass'];
 const arrange=()=>{const has=id=>DEF.includes(id),w=(has('alarm')?WANT:NOAL).filter(has);return w.concat(DEF.filter(x=>!w.includes(x)&&x!='sched'))};
 DEF.splice(0,DEF.length,...arrange());if(!S.order23){S.order=DEF.slice();S.order23=1;save()}
+if(!DEF.includes('alarm')&&!S.order27){S.order=DEF.slice();S.order27=1;save()}
 if(stack.length==1)render();
 })();

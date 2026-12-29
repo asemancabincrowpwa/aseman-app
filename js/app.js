@@ -1,4 +1,4 @@
-const APP_VER='2.3';
+const APP_VER='2.6';
 const A=window.Android||{};
 const $=s=>document.querySelector(s);
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
