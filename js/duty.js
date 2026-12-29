@@ -2,7 +2,7 @@
 (function(){
 const SKIP=['AM','PM','RZV','OFF','OF','RT'],p2=n=>String(n).padStart(2,'0'),iso=x=>x.getFullYear()+'-'+p2(x.getMonth()+1)+'-'+p2(x.getDate());
 const days=()=>Object.entries(ld('flsch',{})).map(([k,rows])=>{const [y,m,d]=k.split('-').map(Number),x=jDate(y,m,d);return{x,d:iso(x),rows,
- c:rows.map(v=>(v[2]||'').trim()).filter(c=>c&&!SKIP.includes(c.toUpperCase())).join(' ، '),w:x.toLocaleDateString('fa-IR',{weekday:'long'})}});
+ c:rows.map(v=>flCode(v).replace('✈ ','پرواز ')).filter(c=>c&&!SKIP.includes(c.toUpperCase())).join(' ، '),w:x.toLocaleDateString('fa-IR',{weekday:'long'})}});
 const text=e=>`در برنامه پروازی شما فردا ${e.w} ${e.c} ثبت شده است.`;
 function route(){const t=iso(new Date());if(S.autoRoute==t||FL.start)return;
  const e=days().find(e=>e.d==t);if(!e)return;

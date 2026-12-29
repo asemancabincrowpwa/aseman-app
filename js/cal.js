@@ -36,6 +36,7 @@ T.cal={fa:'تقویم پرواز',en:'Flight calendar',ar:'التقويم'};
 /* the personal schedule, merged by Jalali date so earlier months stay available */
 const COLS=['ShamsiDate','Week day','Schedule','Std','Sta','Route'],ck=c=>String(c).replace(/\s/g,'').toLowerCase();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+window.flCode=v=>{const s=(v[2]||'').trim(),r=String(v[5]||'').toUpperCase().match(/[A-Z]{3}/g);return !/\d/.test(s)&&r&&r.length>1?'✈ '+r[1]:s};
 window.flImport=text=>{const all=String(text||'').split('\n').map(l=>l.split('\t')),h=all.findIndex(r=>{const k=r.map(ck);return COLS.every(n=>k.includes(ck(n)))});if(h<0)return flLoose(text);
  const at=COLS.map(n=>all[h].map(ck).indexOf(ck(n))),got={};let last='';
  for(const r of all.slice(h+1)){const v=at.map(i=>(r[i]||'').trim()),m=/^(1[34]\d\d)\/(\d\d?)\/(\d\d?)$/.exec(v[0]);
@@ -60,7 +61,7 @@ window.flDay=d=>{const k=C[0]+'-'+z2(C[1])+'-'+z2(d),rows=ld('flsch',{})[k]||[];
  o.onclick=e=>{if(e.target==o)o.remove()};document.body.appendChild(o)};
 const WDN=['ش','ی','د','س','چ','پ','ج'];
 function flTable(y,m,a,b,sch,t){let cells='<span></span>'.repeat((jDate(y,m,a).getDay()+1)%7);
- for(let d=a;d<=b;d++){const rows=sch[y+'-'+z2(m)+'-'+z2(d)]||[],code=rows.map(v=>v[2]).filter(Boolean).join(' '),fly=/\d/.test(code),off=events(y,m,d).off,now=t[0]==y&&t[1]==m&&t[2]==d;
+ for(let d=a;d<=b;d++){const rows=sch[y+'-'+z2(m)+'-'+z2(d)]||[],code=rows.map(flCode).filter(Boolean).join(' '),fly=/[\d✈]/.test(code),off=events(y,m,d).off,now=t[0]==y&&t[1]==m&&t[2]==d;
   cells+=`<button class="fc${fly?' fly':code?' duty':''}${off?' off':''}${now?' now':''}" onclick="flDay(${d})"><b>${fa(d)}</b>${code.replace('(',' (').split(/[~\s]+/).filter(Boolean).slice(0,3).map(p=>`<span dir="ltr"${p.length>5?' class="sm"':''}>${esc(p)}</span>`).join('')}</button>`}
  return `<div class="card fbox"><div class="ft">${LL(`از ${fa(a)} تا ${fa(b)} ${MN[m-1]}`,`${a}–${b} ${MN[m-1]}`)}</div><div class="fg" dir="rtl">${WDN.map((w,i)=>`<i${i==6?' class="fri"':''}>${w}</i>`).join('')}${cells}</div></div>`}
 PAGES.cal=()=>{C=C||today();const t=today(),x=new Date(),ht=hij(x),ltx=h=>h?`${fa(h[1])} ${HM[h[0]-1]} ${fa(1440+Math.floor(h[3]/12))}`:'',[y,m]=C,sch=ld('flsch',{}),len=mlen(y,m),
@@ -85,7 +86,7 @@ if(!DEF.includes('cal')){DEF.splice(DEF.indexOf('compass')+1,0,'cal');TL.cal=['n
 const ha=AFTER.home;AFTER.home=a=>{ha&&ha(a);const i=document.querySelector('.tile[data-id=cal] .ic');if(i)i.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg>'};
 /* the Android widget gets its holidays from here */
 function pushWidget(){if(!A.calData)return;const t=today(),sch=ld('flsch',{}),out=[],iso=x=>x.getFullYear()+'-'+z2(x.getMonth()+1)+'-'+z2(x.getDate());
- for(let n=-1;n<=11;n++){const[y,m]=move(t[0],t[1],n),len=mlen(y,m);for(const[a,b]of[[1,15],[16,len]]){const days=[];for(let d=a;d<=b;d++){const code=(sch[y+'-'+z2(m)+'-'+z2(d)]||[]).map(v=>v[2]).filter(Boolean).join(' ');const h=hij(jDate(y,m,d));days.push([fa(d),code,events(y,m,d).off?1:0,iso(jDate(y,m,d)),h?fa(h[1])+' '+HM[h[0]-1]+' '+fa(1440+Math.floor(h[3]/12)):''])}
+ for(let n=-1;n<=11;n++){const[y,m]=move(t[0],t[1],n),len=mlen(y,m);for(const[a,b]of[[1,15],[16,len]]){const days=[];for(let d=a;d<=b;d++){const code=(sch[y+'-'+z2(m)+'-'+z2(d)]||[]).map(flCode).map(s=>s.replace('✈ ','✈')).filter(Boolean).join(' ');const h=hij(jDate(y,m,d));days.push([fa(d),code,events(y,m,d).off?1:0,iso(jDate(y,m,d)),h?fa(h[1])+' '+HM[h[0]-1]+' '+fa(1440+Math.floor(h[3]/12)):''])}
   out.push({title:fa(a)+' تا '+fa(b)+' '+MN[m-1]+' '+fa(y),lead:(jDate(y,m,a).getDay()+1)%7,days})}}
  A.calData(JSON.stringify(out))}
 pushWidget();
