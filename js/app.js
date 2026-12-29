@@ -1,4 +1,4 @@
-const APP_VER='2.7';
+const APP_VER='2.8';
 const A=window.Android||{};
 const $=s=>document.querySelector(s);
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -65,7 +65,7 @@ function render(arg){
  if(A.compass)A.compass(p=='compass');
 }
 /* ---------- Home ---------- */
-const TL={ann:['ann','#2f7bff','FA · EN',"go('ann');askOffline()"],wx:['wx','#19c3d6','Map · METAR · TAF',"go('wx')"],alarm:['alarm','#f5a524','Clock app · +5 · +10',"go('alarm')"],
+const TL={ann:['ann','#2f7bff','FA · EN',"go('ann');askOffline()"],wx:['wx','#19c3d6','METAR · TAF',"go('wx')"],alarm:['alarm','#f5a524','Clock app · +5 · +10',"go('alarm')"],
  pax:['pax','#19c37d','Vol ▲ Adult · Vol ▼ Infant',"go('pax')"],notes:['notes','#a06bff','1405 · ۱۴۰۵',"go('notes')"],rep:['rep','#ff5d73','',"go('rep')"],
  lib:['lib','#f5a524','COM · CCQRH',"go('lib')"],
  acms1:['acms','#19c37d','Login 1',"A.openSite?A.openSite(1,S.ui):0"],acms2:['acms','#2fb7ff','Login 2',"A.openSite?A.openSite(2,S.ui):0"],
@@ -179,7 +179,7 @@ function Settings(){
  ${window.annCfg?annCfg():''}
  <h3 class="s">${fa?'پشتیبان‌گیری و بازیابی':'Backup & restore'}</h3><div class="card" style="font-size:12.5px;line-height:1.9;color:var(--mt)">${HP.set.bk[S.ui]||HP.set.bk.en}</div><div class="row"><button class="btn g" onclick="exportBackup()">${fa?'ذخیره / ارسال بکاپ':'Save / share backup'}</button><button class="btn g" onclick="A.pickBackup&&A.pickBackup()">${fa?'بازیابی از فایل':'Restore from file'}</button></div>
  <details class="fold" style="margin-top:14px"><summary>${t('help')}</summary>${helpAcc}</details>
- <h3 class="s">${t('about')}</h3><div class="card" style="font-size:14px;line-height:2.1"><b>Aseman Cabin Crew</b><br>${t('ver')} ${APP_VER}<br>${fa?'طرح و اجرا: کاظم فرج‌الهی':'Design &amp; Implementation: Kazem Farajollahi'}<br><span style="color:var(--mt);font-size:12px">${fa?'© کلیه حقوق محفوظ است.':'© All rights reserved.'}</span>${window.IOS?'':`<br>${fa?'تاریخ انقضا: ۱۵ فروردین ۱۴۰۶':'Valid until: 15 Farvardin 1406 (4 April 2027)'}`}
+ <h3 class="s">${t('about')}</h3><div class="card" style="font-size:14px;line-height:2.1"><b>Aseman Cabin Crew</b><br>${t('ver')} ${APP_VER}<br>${fa?'طرح و اجرا: کاظم فرج‌الهی':'Design &amp; Implementation: Kazem Farajollahi'}<br><span style="color:var(--mt);font-size:12px">${fa?'© کلیه حقوق محفوظ است.':'© All rights reserved.'}</span>${window.IOS?'':`<br><span style="color:#e5484d;font-size:10px">${fa?'تاریخ انقضا: ۱۵ فروردین ۱۴۰۶':'Valid until: 15 Farvardin 1406 (4 April 2027)'}</span>`}
  <div class="contacts">${contact('wa','#1faa53',fa?'واتساپ':'WhatsApp','https://wa.me/ka_farajollahi')}${contact('tg','#2694d8',fa?'تلگرام':'Telegram','https://t.me/Ka_Farajollahi')}${contact('bl','#12a594',fa?'بله':'Bale','https://ble.ir/ka_farajollahi')}</div></div>
  ${window.IOS?'':`<button class="btn w" style="background:#ff5d73;margin-top:14px" onclick="A.exit?A.exit():window.close()">${t('exit')}</button>`}`;
 }

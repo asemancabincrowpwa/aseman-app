@@ -83,7 +83,7 @@ window.annImport=function(text,src){
  try{let d=JSON.parse(text);if(d&&d.app=='AsemanAnnouncements')d=d.data;
   if(!Array.isArray(d)||!d.length||!d.every(x=>x.id&&x.title&&Array.isArray(x.en)&&Array.isArray(x.fa)))throw 0;
   if(!confirm(LL('انانس‌های فعلی با این فایل جایگزین شود؟','Replace the current announcements with this file?')))return;
-  ANN.splice(0,ANN.length,...d);sv('annData',d);S.fav=S.fav.filter(i=>d.some(x=>x.id==i));S.annmeta={date:new Date().toISOString().slice(0,10),src};save();alert(LL('انانس‌ها به‌روز شد.','Announcements updated.'));render();
+  d=annClean(d);ANN.splice(0,ANN.length,...d);sv('annData',d);S.fav=S.fav.filter(i=>d.some(x=>x.id==i));S.annmeta={date:new Date().toISOString().slice(0,10),src};save();alert(LL('انانس‌ها به‌روز شد.','Announcements updated.'));render();
  }catch(e){alert(LL('فایل معتبر نیست.','Invalid announcement file.'))}
 };
 window.annFetch=function(){const u=(S.annurl||'').trim();if(!u){alert(LL('آدرس را وارد کنید.','Enter the address.'));return}if(A.fetchUrl)A.fetchUrl(u,'ann');else alert('Android only')};
@@ -190,7 +190,7 @@ window.annImport=function(text,src){
  try{let d=JSON.parse(text);if(d&&d.app=='AsemanAnnouncements')d=d.data;
   if(!Array.isArray(d)||!d.length||!d.every(x=>x.id&&x.title&&Array.isArray(x.en)&&Array.isArray(x.fa)))throw 0;
   if(!confirm(LL('این نسخه جایگزین انانس‌های فعلی و نسخه پیش‌فرض شود؟','Replace the current announcements and make this the default version?')))return;
-  ANN.splice(0,ANN.length,...d);sv('annData',d);sv('annBase',d);S.fav=S.fav.filter(i=>d.some(x=>x.id==i));
+  d=annClean(d);ANN.splice(0,ANN.length,...d);sv('annData',d);sv('annBase',d);S.fav=S.fav.filter(i=>d.some(x=>x.id==i));
   S.annbase={date:new Date().toISOString().slice(0,10),src};S.annmeta=S.annbase;S.annedited=false;save();alert(LL('انانس‌ها به‌روز شد.','Announcements updated.'));render();
  }catch(e){alert(LL('فایل معتبر نیست.','Invalid announcement file.'))}
 };
