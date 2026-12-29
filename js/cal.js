@@ -44,7 +44,8 @@ window.flImport=text=>{const all=String(text||'').split('\n').map(l=>l.split('\t
  const keys=Object.keys(got).sort();if(!keys.length)return flLoose(text);
  return flSave(got)};
 function flSave(got){const keys=Object.keys(got).sort();
- sv('flsch',Object.assign(ld('flsch',{}),got));const p=keys[0].split('-').map(Number);C=[p[0],p[1],1];pushWidget();return true}
+ const old=ld('flsch',{});window.flChanged=keys.filter(k=>JSON.stringify(old[k]||[])!=JSON.stringify(got[k])).length;
+ sv('flsch',Object.assign(old,got));const p=keys[0].split('-').map(Number);C=[p[0],p[1],1];pushWidget();return true}
 function flLoose(text){const s=String(text||'');if(!/schedule/i.test(s))return false;const re=/1[34]\d\d\/\d\d?\/\d\d?/g,hit=[...s.matchAll(re)],got={};
  hit.forEach((m,i)=>{let c=s.slice(m.index+m[0].length,i+1<hit.length?hit[i+1].index:m.index+160).replace(/\d\d?\/\d\d?\/\d{4}/g,' ');
   const wd=(c.match(/(?:(?:یک|دو|سه|چهار|پنج)[\s\u200c]*)?شنبه|جمعه/)||[''])[0];c=c.replace(wd,' ');const tm=c.match(/\b\d\d?:\d\d\b/g)||[],rt=(c.match(/[A-Z]{3}(?:\s*-\s*[A-Z]{3})+/)||[''])[0];

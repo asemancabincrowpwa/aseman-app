@@ -1,4 +1,4 @@
-const APP_VER='2.8';
+const APP_VER='3.3';
 const A=window.Android||{};
 const $=s=>document.querySelector(s);
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -175,7 +175,7 @@ function Settings(){
  <h3 class="s">${t('color')}</h3><div class="row">${COLORS.map(c=>`<div class="sw ${S.acc==c?'on':''}" style="background:${c}" onclick="S.acc='${c}';save();render()"></div>`).join('')}</div>
  <div class="row" style="margin-top:14px"><button class="chip ${S.awake?'on':''}" onclick="S.awake=!S.awake;save();render()">${t('awake')}</button></div>
  <h3 class="s">${t('units')}</h3><div class="card units">${seg(t('ut'),[['c','°C'],['f','°F']],S.u.t,'setUt')}${seg(t('uw'),[['kmh','km/h'],['kt','kt'],['ms','m/s'],['mph','mph']],S.u.w,'setUw')}${seg(t('ud'),[['km','km'],['nm','NM'],['mi','mi']],S.u.d,'setUd')}${seg(t('ue'),[['ft','ft'],['m','m']],S.u.e,'setUe')}</div>
- ${window.IOS?'':`<h3 class="s">${t('forget')}</h3><div class="row"><button class="chip" onclick="A.forgetAcms&&A.forgetAcms(1);alert('OK')">ACMS 1</button><button class="chip" onclick="A.forgetAcms&&A.forgetAcms(2);alert('OK')">ACMS 2</button><button class="chip" onclick="A.forgetAcms&&A.forgetAcms(3);alert('OK')">${fa?'پورتال':'Portal'}</button></div>`}
+ ${window.IOS?'':`<h3 class="s">${t('forget')}</h3><div class="row"><button class="chip" onclick="A.forgetAcms&&A.forgetAcms(1);alert('OK')">ACMS</button><button class="chip" onclick="A.forgetAcms&&A.forgetAcms(2);alert('OK')">FleetWatch</button><button class="chip" onclick="A.forgetAcms&&A.forgetAcms(3);alert('OK')">${fa?'پورتال':'Portal'}</button></div>`}
  ${window.annCfg?annCfg():''}
  <h3 class="s">${fa?'پشتیبان‌گیری و بازیابی':'Backup & restore'}</h3><div class="card" style="font-size:12.5px;line-height:1.9;color:var(--mt)">${HP.set.bk[S.ui]||HP.set.bk.en}</div><div class="row"><button class="btn g" onclick="exportBackup()">${fa?'ذخیره / ارسال بکاپ':'Save / share backup'}</button><button class="btn g" onclick="A.pickBackup&&A.pickBackup()">${fa?'بازیابی از فایل':'Restore from file'}</button></div>
  <details class="fold" style="margin-top:14px"><summary>${t('help')}</summary>${helpAcc}</details>
