@@ -46,12 +46,14 @@ window.flType=function(el){
 };
 window.flChoose=function(id,c){const el=$('#'+id);el.dataset.c=c;el.value=flText(c);el.blur();$('#fsug').innerHTML='';flPick()};
 window.flPick=function(){flSetRoute($('#ff').dataset.c,$('#ft').dataset.c);FL.dur=(+($('#fh').value||0))*60+(+($('#fm').value||0));sv('fl',FL)};
-const FTRASH=`<button class="ftr" onclick="flClear()" aria-label="clear"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>`;
+const FTRASH=`<button class="ftr" onclick="flSure(flClear)" aria-label="clear"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>`;
 window.flClear=function(){S.flight={f:'',t:'',n:''};save();FL={dur:0,start:0};sv('fl',FL);render()};
 const flNud=(run,m)=>run?`<button class="fnud" onclick="flNudge(${m})" aria-label="${m>0?'+5':'-5'} min"><svg viewBox="0 0 24 24" width="14" height="14" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"><path d="M5 12h14${m>0?'M12 5v14':''}"/></svg></button>`:'';
 /* − / + correct the flight time by 5 minutes; the start time stays, so the plane's place follows the new time */
 /* − / + change the flight time by 5 minutes; the plane moves to match the new time */
-window.flNudge=function(m){if(!FL.start||!FL.dur)return;FL.dur=Math.max(5,Math.min(1200,FL.dur+m));sv('fl',FL);render()};
+window.flNudge=function(m){if(!FL.start||!FL.dur)return;const n=Date.now();FL.start=Math.min(n,Math.max(n-FL.dur*60000,FL.start-m*60000));sv('fl',FL);render()};
+window.flEdit=function(){const v=prompt(LL('مدت پرواز (ساعت:دقیقه)','Flight time (h:mm)'),hm2(FL.dur));if(v===null)return;const x=v.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim().match(/^(\d{1,2})(?:[:.： ](\d{1,2}))?$/),d=x?+x[1]*60+ +(x[2]||0):0;if(d<1||d>1200){alert(LL('مثلاً 1:25 وارد کنید.','Enter it like 1:25.'));return}FL.dur=d;sv('fl',FL);render()};
+const flSure=f=>{if(confirm(LL('آیا مطمئن هستید؟','Are you sure?')))f()};window.flSure=flSure;
 window.flHour=function(el){flPick();const first=!el.dataset.p&&el.value.length==1;el.dataset.p=el.value;if(first){const m=$('#fm');m.focus();m.select()}};
 window.FlightTile=function(){
  const f=S.flight||{},run=!!(FL.start&&FL.dur),r=flAps(),show=!run&&FL.show&&r;
@@ -62,7 +64,7 @@ window.FlightTile=function(){
  return `<div class="ftile run">${r?`<div class="fends ftop"><span class="fend">${flNud(run,-5)}<b>${esc(apName(r[0][0]))}</b></span>${FTRASH}<span class="fend"><b>${esc(apName(r[1][0]))}</b>${flNud(run,5)}</span></div>`:`<div class="fends ftop">${flNud(run,-5)}<span></span>${flNud(run,5)}</div>`}<svg id="fsvg" viewBox="0 0 320 ${r?126:100}" style="width:100%;display:block;direction:ltr"><path d="${D}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="3 5"/><path id="fprog" d="${D}" pathLength="100" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 100"/>
  <circle cx="20" cy="88" r="5" fill="#19c37d" stroke="#fff" stroke-width="2"/><circle cx="300" cy="88" r="5" fill="#ff5d73" stroke="#fff" stroke-width="2"/>${labels}
  <g id="fplane" transform="translate(20 88) rotate(-30)"><path d="M11,0 L-1,-3.5 L-5,-11 L-8,-11 L-5,-2.5 L-10,-2.5 L-13,-6 L-16,-6 L-13,0 L-16,6 L-13,6 L-10,2.5 L-5,2.5 L-8,11 L-5,11 L-1,3.5 Z" fill="#fff" stroke="#0b2a6b" stroke-width=".8"/></g></svg>
- <div class="fx">${run?`<span id="frem"></span><span id="fper"></span><span id="ftot">${t('ftot')} ${hm2(FL.dur)}</span>`:`<span>${LL('فاصله','Distance')} <bdi dir="ltr">${Math.round(R.km)} km</bdi></span>`}${r?'':FTRASH}<button class="fs" onclick="flStop()">${t('fstop')}</button></div></div>`;
+ <div class="fx">${run?`<span id="frem"></span><span id="fper"></span><span id="ftot" onclick="flEdit()" style="text-decoration:underline dotted;cursor:pointer">${t('ftot')} ${hm2(FL.dur)}</span>`:`<span>${LL('فاصله','Distance')} <bdi dir="ltr">${Math.round(R.km)} km</bdi></span>`}${r?'':FTRASH}<button class="fs" onclick="flSure(flStop)">${t('fstop')}</button></div></div>`;
 };
 /* province names: alternate above / below the path, move to a farther row if they would collide */
 function flLayout(){
@@ -91,7 +93,7 @@ function flTick(){
  const x=20+280*p,y=88-160*p*(1-p),ang=Math.atan2(-160*(1-2*p),280)*180/Math.PI;
  pl.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
  $('#fprog').setAttribute('stroke-dasharray',(p*100).toFixed(1)+' 100');
- $('#frem').textContent=p>=1?t('farr'):t('frem')+' '+hms(tot-el);$('#fper').textContent=Math.round(p*100)+'%';
+ const set=(q,v)=>{const e=$(q);if(e.textContent!==v)e.textContent=v};set('#frem',p>=1?t('farr'):t('frem')+' '+hms(tot-el));set('#fper',Math.round(p*100)+'%');
  document.querySelectorAll('.fpv').forEach(e=>e.setAttribute('opacity',p>=+e.dataset.t?'1':'.6'));
 }
 AFTER.home=function(){flTick()};
