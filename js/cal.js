@@ -37,7 +37,7 @@ T.cal={fa:'تقویم پرواز',en:'Flight calendar',ar:'التقويم'};
 /* the personal schedule, merged by Jalali date so earlier months stay available */
 const COLS=['ShamsiDate','Week day','Schedule','Std','Sta','Route'],ck=c=>String(c).replace(/\s/g,'').toLowerCase();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-window.flCode=v=>{const s=(v[2]||'').trim(),r=String(v[5]||'').toUpperCase().match(/[A-Z]{3}/g);return !/\d/.test(s)&&r&&r.length>1?'✈ '+r[1]:s};
+window.flCode=v=>{const s=(v[2]||'').trim(),r=String(v[5]||'').toUpperCase().match(/[A-Z]{3}/g);return !/(^|\s)\d/.test(s.replace(/\([^)]*\)/g,' '))&&r&&r.length>1?'✈ '+r[1]:s};
 window.flImport=text=>{const t=String(text||'').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
  /* a phone's Select All can break one table row over several lines, so read it two ways and keep the fuller one per day */
  const a=flCols(t),b=flLoose(t);if(!a&&!(b&&/shamsi/i.test(t)&&Object.keys(b).length>2))return false;
@@ -69,7 +69,7 @@ window.flDay=d=>{const k=C[0]+'-'+z2(C[1])+'-'+z2(d),rows=ld('flsch',{})[k]||[];
  o.onclick=e=>{if(e.target==o)o.remove()};document.body.appendChild(o)};
 const WDN=['ش','ی','د','س','چ','پ','ج'];
 function flTable(y,m,a,b,sch,t){let cells='<span></span>'.repeat((jDate(y,m,a).getDay()+1)%7);
- for(let d=a;d<=b;d++){const rows=sch[y+'-'+z2(m)+'-'+z2(d)]||[],code=rows.map(flCode).filter(Boolean).join(' '),fly=/[\d✈]/.test(code),off=events(y,m,d).off,now=t[0]==y&&t[1]==m&&t[2]==d;
+ for(let d=a;d<=b;d++){const rows=sch[y+'-'+z2(m)+'-'+z2(d)]||[],code=rows.map(flCode).filter(Boolean).join(' '),fly=/(^|\s)\d|✈/.test(code.replace(/\([^)]*\)/g,' ')),off=events(y,m,d).off,now=t[0]==y&&t[1]==m&&t[2]==d;
   cells+=`<button class="fc${fly?' fly':flKind(code)}${off?' off':''}${now?' now':''}" onclick="flDay(${d})"><b>${fa(d)}</b>${code.replace('(',' (').split(/[~\s]+/).filter(Boolean).slice(0,3).map(p=>`<span dir="ltr"${p.length>5?' class="sm"':''}>${esc(p)}</span>`).join('')}</button>`}
  return `<div class="card fbox"><div class="ft">${LL(`از ${fa(a)} تا ${fa(b)} ${MN[m-1]}`,`${a}–${b} ${MN[m-1]}`)}</div><div class="fg" dir="rtl">${WDN.map((w,i)=>`<i${i==6?' class="fri"':''}>${w}</i>`).join('')}${cells}</div></div>`}
 PAGES.cal=()=>{C=C||today();const t=today(),x=new Date(),ht=hij(x),ltx=h=>h?`${fa(h[1])} ${HM[h[0]-1]} ${fa(1440+Math.floor(h[3]/12))}`:'',[y,m]=C,sch=ld('flsch',{}),len=mlen(y,m),
@@ -80,7 +80,7 @@ PAGES.cal=()=>{C=C||today();const t=today(),x=new Date(),ht=hij(x),ltx=h=>h?`${f
  <details class="card fev" dir="rtl"><summary>مناسبت‌های ${MN[m-1]}</summary>${Array.from({length:len},(_,i)=>events(y,m,i+1).list.map(v=>`<div class="ev${v[1]?' off':''}"><b>${fa(i+1)} ${MN[m-1]}</b> ${v[0]}</div>`).join('')).join('')||'—'}</details>`+
  (A.calData?'':`<button class="btn w" onclick="go('sched')">${LL('افزودن برنامه‌ی پروازی','Add my schedule')}</button>`)};
 document.head.insertAdjacentHTML('beforeend',`<style>.ftop{padding:8px 12px;margin-bottom:8px;text-align:center}.ft{text-align:center;font-weight:800;font-size:13px;margin-bottom:3px}.fbox{padding:7px 5px;margin-bottom:14px}.fg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.fg i{font-style:normal;text-align:center;font-size:12px;font-weight:700;opacity:.65}.fg i.fri{color:#e5484d;opacity:1}
-.fc{height:54px;min-width:0;border:1px solid #8885;border-radius:9px;background:transparent;color:inherit;font:inherit;padding:1px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;line-height:1.1}
+.fc{min-height:54px;min-width:0;border:1px solid #8885;border-radius:9px;background:transparent;color:inherit;font:inherit;padding:1px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;line-height:1.1}
 .fc b{font-size:14px;min-width:21px;border-radius:11px}.fc span{font-size:12.5px;font-weight:800;white-space:nowrap}.fc span.sm{font-size:9.5px}
 .fc.duty{background:rgba(245,165,36,.22)}.fc.am{background:rgba(45,190,200,.22)}.fc.pm{background:rgba(255,122,89,.24)}.fc.fly{background:#2f7bff;color:#fff;border-color:#2f7bff}.fc.off b{color:#e5484d}.fc.off{border-color:#e5484d}.fc.fly.off b{background:#fff}.fc.now{box-shadow:0 0 0 2.5px #19c37d}
 .fnav{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}.fnav button{border:0;font:inherit;cursor:pointer}.fnav .mo,.fnav .y{direction:ltr}.fnav .mo{width:44px;height:44px;border-radius:50%;background:#2f7bff;color:#fff;font-size:26px;line-height:1}.fnav .y{width:34px;height:34px;border-radius:50%;background:rgba(47,123,255,.15);color:#2f7bff;font-size:18px}
