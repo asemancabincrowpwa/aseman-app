@@ -1,4 +1,4 @@
-const APP_VER='3.4';
+const APP_VER='3.8';
 const A=window.Android||{};
 const $=s=>document.querySelector(s);
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -10,7 +10,7 @@ if(!S.uv2){S.u.w='kmh';S.u.d='km';S.uv2=true}
 if(!S.uiv3){S.ui='fa';S.uiv3=true}
 if(S.ui=='ar')S.ui='en';
 if(S.email=='kazem.farajollahi@gmail.com')S.email='';
-if(!S.favInit){ANN.filter(x=>x.freq).forEach(x=>{if(!S.fav.includes(x.id))S.fav.push(x.id)});S.favInit=true}
+if(!S.favInit){ANN.filter(x=>x.freq).forEach(x=>{if(!S.fav.includes(x.id))S.fav.push(x.id)});S.favInit=true} if(!S.fav6){S.fav=S.fav.filter(i=>!['a06','a07','a08'].includes(i));S.fav6=1}
 const save=()=>sv('S',S);save();
 const T={
 ann:{fa:'انانسمنت',en:'Announcement'},wx:{fa:'هواشناسی',en:'Weather'},ccqrh:{fa:'CCQRH',en:'CCQRH'},com:{fa:'COM',en:'COM'},

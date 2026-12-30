@@ -37,22 +37,29 @@ T.cal={fa:'تقویم پرواز',en:'Flight calendar',ar:'التقويم'};
 const COLS=['ShamsiDate','Week day','Schedule','Std','Sta','Route'],ck=c=>String(c).replace(/\s/g,'').toLowerCase();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 window.flCode=v=>{const s=(v[2]||'').trim(),r=String(v[5]||'').toUpperCase().match(/[A-Z]{3}/g);return !/\d/.test(s)&&r&&r.length>1?'✈ '+r[1]:s};
-window.flImport=text=>{const all=String(text||'').split('\n').map(l=>l.split('\t')),h=all.findIndex(r=>{const k=r.map(ck);return COLS.every(n=>k.includes(ck(n)))});if(h<0)return flLoose(text);
+window.flImport=text=>{const t=String(text||'').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+ /* a phone's Select All can break one table row over several lines, so read it two ways and keep the fuller one per day */
+ const a=flCols(t),b=flLoose(t);if(!a&&!(b&&/shamsi/i.test(t)&&Object.keys(b).length>2))return false;
+ const got=Object.assign({},a||{}),score=r=>(r||[]).reduce((n,v)=>n+[2,3,4,5].filter(i=>v[i]).length,0);
+ for(const k in b||{})if(score(b[k])>score(got[k]))got[k]=b[k];
+ return Object.keys(got).length?flSave(got):false};
+function flCols(text){const all=text.split('\n').map(l=>l.split('\t')),h=all.findIndex(r=>{const k=r.map(ck);return COLS.every(n=>k.includes(ck(n)))});if(h<0)return null;
  const at=COLS.map(n=>all[h].map(ck).indexOf(ck(n))),got={};let last='';
  for(const r of all.slice(h+1)){const v=at.map(i=>(r[i]||'').trim()),m=/^(1[34]\d\d)\/(\d\d?)\/(\d\d?)$/.exec(v[0]);
   if(m){last=m[1]+'-'+z2(+m[2])+'-'+z2(+m[3]);got[last]=got[last]||[]}else if(v[0]||!last||r.length!=all[h].length||!v[2])continue;
   if(v[2]||v[3]||v[5])got[last].push(v)}
- const keys=Object.keys(got).sort();if(!keys.length)return flLoose(text);
- return flSave(got)};
+ return Object.keys(got).length?got:null}
 function flSave(got){const keys=Object.keys(got).sort();
  const old=ld('flsch',{});window.flChanged=keys.filter(k=>JSON.stringify(old[k]||[])!=JSON.stringify(got[k])).length;
  sv('flsch',Object.assign(old,got));const p=keys[0].split('-').map(Number);C=[p[0],p[1],1];pushWidget();return true}
-function flLoose(text){const s=String(text||'');if(!/schedule/i.test(s))return false;const re=/1[34]\d\d\/\d\d?\/\d\d?/g,hit=[...s.matchAll(re)],got={};
- hit.forEach((m,i)=>{let c=s.slice(m.index+m[0].length,i+1<hit.length?hit[i+1].index:m.index+160).replace(/\d\d?\/\d\d?\/\d{4}/g,' ');
-  const wd=(c.match(/(?:(?:یک|دو|سه|چهار|پنج)[\s\u200c]*)?شنبه|جمعه/)||[''])[0];c=c.replace(wd,' ');const tm=c.match(/\b\d\d?:\d\d\b/g)||[],rt=(c.match(/[A-Z]{3}(?:\s*-\s*[A-Z]{3})+/)||[''])[0];
-  c=c.replace(rt,' ').replace(/\b\d\d?:\d\d\b/g,' ').trim();const code=(c.match(/^[A-Za-z0-9~()\/+_.-]+/)||[''])[0],p=m[0].split('/'),k=p[0]+'-'+z2(+p[1])+'-'+z2(+p[2]);
-  got[k]=got[k]||[];if(code||rt)got[k].push([m[0],wd,code,tm[0]||'',tm[1]||'',rt])});
- return hit.length>2?flSave(got):false}
+function flLoose(text){if(!/schedule/i.test(text))return null;const hit=[...text.matchAll(/1[34]\d\d\/\d\d?\/\d\d?/g)],got={};
+ hit.forEach((m,i)=>{let c=text.slice(m.index+m[0].length,i+1<hit.length?hit[i+1].index:m.index+200).replace(/\d\d?\/\d\d?\/\d{4}/g,' ');
+  const wd=(c.match(/(?:(?:یک|دو|سه|چهار|پنج)[\s\u200c]*)?شنبه|جمعه/)||[''])[0];c=c.replace(wd,' ');
+  const rt=(c.match(/\b[A-Z]{3}(?:\s*[-–‐‑]\s*[A-Z]{3}\b)+/)||[''])[0];c=c.replace(rt,' ');
+  const tm=c.match(/\b\d\d?:\d\d\b/g)||[];c=c.replace(/\b\d\d?:\d\d(:\d\d)?\b/g,' ').trim();
+  const code=(c.match(/^(?:\d[\d~\/+.-]*|[A-Z]{1,4}\d*(?:\([A-Z0-9]*\))?)(?![A-Za-z0-9])/)||[''])[0],p=m[0].split('/'),k=p[0]+'-'+z2(+p[1])+'-'+z2(+p[2]);
+  got[k]=got[k]||[];if(code||rt)got[k].push([m[0],wd,code,tm[0]||'',tm[1]||'',rt.replace(/\s+/g,'').replace(/[–‐‑]/g,'-')])});
+ return Object.keys(got).length?got:null}
 
 {const old=ld('sched',null);if(old){flImport(old.t);C=null;sv('sched',null)}}
 window.flDay=d=>{const k=C[0]+'-'+z2(C[1])+'-'+z2(d),rows=ld('flsch',{})[k]||[];if(!rows.length||$('#hlp'))return;
