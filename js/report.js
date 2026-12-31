@@ -25,7 +25,7 @@ window.jCal=function(k,y,m){
  const first=jDate(y,m,1),len=Math.round((jDate(m==12?y+1:y,m==12?1:m+1,1)-first)/864e5),lead=(first.getDay()+1)%7;
  let d=$('#jcal');if(!d){d=document.createElement('div');d.id='jcal';d.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center';d.onclick=e=>{if(e.target==d)d.remove()};document.body.appendChild(d)}
  const b='border:0;background:none;color:var(--tx);font:inherit;padding:8px 0;border-radius:10px';
- d.innerHTML=`<div dir="rtl" style="background:var(--bg2);color:var(--tx);border-radius:20px;padding:12px;width:min(320px,92vw)">
+ d.innerHTML=`<div dir="rtl" style="background:var(--bg2);color:var(--tx);border-radius:20px;padding:12px;width:min(320px,92vw)"><button type="button" class="btn g" style="width:100%;margin-bottom:6px" onclick="document.getElementById('jcal').remove()">✕</button>
  <div style="display:flex;align-items:center;gap:4px"><button type="button" style="${b};width:40px;font-size:22px" onclick="jCal('${k}',${y},${m-1})">›</button><b style="flex:1;text-align:center">${REPM[m-1]}</b>
  <select onchange="jCal('${k}',+this.value,${m})" style="width:auto;padding:4px">${Array.from({length:12},(_,i)=>today[0]-8+i).map(a=>`<option value="${a}" ${a==y?'selected':''}>${faN(a)}</option>`).join('')}</select>
  <button type="button" style="${b};width:40px;font-size:22px" onclick="jCal('${k}',${y},${m+1})">‹</button></div>
