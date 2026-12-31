@@ -15,11 +15,12 @@ const ic=p=>'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke=
 const h0=AFTER.home;AFTER.home=a=>{h0&&h0(a);const set=(id,p)=>{const i=document.querySelector('.tile[data-id='+id+'] .ic');if(i)i.innerHTML=ic(p)};
  set('acms1',cal+'<circle cx="17" cy="15" r="2.4"/><path d="M12.8 22a4.3 4.3 0 0 1 8.4 0"/>');const f=document.querySelector('.tile[data-id=acms2] .ic');if(f)f.innerHTML='<span style="display:block;width:30px;height:30px;background:currentColor;-webkit-mask:url(img/fleet.png) center/contain no-repeat;mask:url(img/fleet.png) center/contain no-repeat"></span>'};
 /* notes and flight calendar share a row, the rest follows in a fixed order */
-const WANT=['ann','wx','alarm','pax','notes','acms2','cal','acms1','rep','lib','portal','compass'],
- NOAL=['ann','wx','notes','pax','cal','acms1','lib','rep','portal','compass'];
+const WANT=['ann','wx','alarm','pax','acms1','cal','notes','acms2','rep','lib','portal','compass'],
+ NOAL=['ann','wx','notes','pax','acms1','cal','lib','rep','portal','compass'];
 const arrange=()=>{const has=id=>DEF.includes(id),w=(has('alarm')?WANT:NOAL).filter(has);return w.concat(DEF.filter(x=>!w.includes(x)&&x!='sched'))};
 DEF.splice(0,DEF.length,...arrange());if(!S.order23){S.order=DEF.slice();S.order23=1;save()}
 if(!DEF.includes('alarm')&&!S.order27){S.order=DEF.slice();S.order27=1;save()}
 if(!S.order20){S.order=DEF.slice();S.order20=1;save()}
+if(!S.order21){S.order=DEF.slice();S.order21=1;save()}
 if(stack.length==1)render();
 })();
