@@ -1,4 +1,4 @@
-const flKind=c=>{const k=(c.trim().toUpperCase().match(/^[A-Z\/]+/)||[''])[0];return !c||['RZV','OF','OFF','RT'].includes(k)?'':k=='AM'?' am':k=='PM'?' pm':' duty'};
+const flKind=c=>{const k=(c.trim().toUpperCase().match(/^[A-Z\/]+/)||[''])[0];return !c||['RZV','OF','OFF','RT','LV'].includes(k)?'':k=='AM'?' am':k=='PM'?' pm':' duty'};
 /* cal.js: Shamsi calendar page + tile, month calendar on Flight Notes. Lunar months: official Iranian table 1440-1449 */
 (function(){
 const HS=2458373,BITS='101110110010010110110101001010110110011001011010110100101010111010010100111011010001011011101000101011101010100101011100',MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
