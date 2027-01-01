@@ -46,12 +46,13 @@ function paxShow(){const e=$('#pxt');if(e){$('#pxt').textContent=PX.a+PX.i;$('#p
 window.paxKey=function(k){if(stack[stack.length-1]!='pax')return;if(k=='a')PX.a++;else PX.i++;PX.h.push(k);sv('pax',PX);paxShow()};
 window.paxUndo=function(){const k=PX.h.pop();if(!k)return;k=='a'?PX.a--:PX.i--;sv('pax',PX);paxShow()};
 /* ---- Daily notes ---- */
-let ND=null,NE=null,NDR={};
+let ND=null,NE=null,NDR={},NK=null;
 const NOTES=()=>ld('notes',[]);
 PAGES.notes=function(){
  ND=ND||todayJ();const all=NOTES(),day=jstr(ND),list=all.filter(n=>n.d==day).sort((a,b)=>b.ts-a.ts);
  const cnt={};all.forEach(n=>cnt[n.d]=(cnt[n.d]||0)+1);const days=Object.keys(cnt).sort().reverse().slice(0,40);
  const sel=(id,from,to,v,lab)=>`<select id="${id}" onchange="njump()" style="width:auto;padding:10px">${Array.from({length:to-from+1},(_,i)=>from+i).map(x=>`<option value="${x}" ${x==v?'selected':''}>${lab?lab(x):x}</option>`).join('')}</select>`;
+ if(NK!==day){NK=day;NDR={};NE=list.length?list[0].id:null}
  const e=NE?all.find(n=>n.id==NE):null,f=S.flight||{},v=e||{fn:'',route:'',cpt:'',pur:'',crew:'',txt:''};
  const inp=(k,l,val)=>`<div style="margin-bottom:8px"><label>${t(l)}</label><input id="n_${k}" value="${esc(NDR[k]!==undefined?NDR[k]:(val||''))}" oninput="NDR['${k}']=this.value"></div>`;
  return hdr(t('notes'))+`<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button class="chip" onclick="nstep(-1)">‹</button>
@@ -59,15 +60,15 @@ PAGES.notes=function(){
  <div class="row" style="margin-top:10px"><button class="chip" onclick="ND=todayJ();render()">${t('today')}</button></div></div>
  ${days.length?`<details class="fold"><summary>${t('days')} (${days.length})</summary><div class="row" style="max-height:190px;overflow-y:auto">${days.map(d=>`<button class="chip ${d==day?'on':''}" style="direction:ltr" onclick="ND='${d}'.split('-').map(Number);render()">${d.slice(5)} · ${cnt[d]}</button>`).join('')}</div></details>`:''}
  <div class="card">${inp('fn','nf',v.fn)}${inp('route','nr',v.route)}${inp('cpt','ncp',v.cpt)}${inp('pur','nps',v.pur)}${inp('crew','ncr',v.crew)}
- <label>${t('nt')}</label><textarea id="n_txt" rows="5" oninput="NDR.txt=this.value">${esc(NDR.txt!==undefined?NDR.txt:(v.txt||''))}</textarea><div style="height:10px"></div><button class="btn w" onclick="nsave()">${t('save')}</button></div>
- ${list.map(n=>`<div class="card" onclick="NE=${n.id};NDR={};render()"><div class="row" style="justify-content:space-between"><b style="direction:ltr">${esc(n.fn||'—')} · ${esc(n.route||'')}</b><span onclick="event.stopPropagation();ndel(${n.id})" style="color:#ff5d73;font-size:13px">${t('del')}</span></div>
- <div style="color:var(--mt);font-size:12px;margin:4px 0">${esc(n.cpt)} ${n.pur?'· '+esc(n.pur):''} ${n.crew?'· '+esc(n.crew):''}</div><div style="white-space:pre-wrap;line-height:1.9">${esc(n.txt)}</div></div>`).join('')||`<p style="color:var(--mt)">${t('nonote')}</p>`}`;
+ <label>${t('nt')}</label><textarea id="n_txt" rows="5" oninput="NDR.txt=this.value">${esc(NDR.txt!==undefined?NDR.txt:(v.txt||''))}</textarea><div style="height:10px"></div><button class="btn w" onclick="nsave()">${t('save')}</button>${e?`<div class="row" style="margin-top:8px;justify-content:space-between"><button class="chip" onclick="NE=-1;NDR={};render()">＋ ${S.ui=='en'?'New note':'یادداشت جدید'}</button><button class="chip" style="color:#ff5d73" onclick="ndel(${e.id})">${t('del')}</button></div>`:''}</div>
+ ${list.filter(n=>n.id!=NE).map(n=>`<div class="card" onclick="NE=${n.id};NDR={};render()"><div class="row" style="justify-content:space-between"><b style="direction:ltr">${esc(n.fn||'—')} · ${esc(n.route||'')}</b><span onclick="event.stopPropagation();ndel(${n.id})" style="color:#ff5d73;font-size:13px">${t('del')}</span></div>
+ <div style="color:var(--mt);font-size:12px;margin:4px 0">${esc(n.cpt)} ${n.pur?'· '+esc(n.pur):''} ${n.crew?'· '+esc(n.crew):''}</div><div style="white-space:pre-wrap;line-height:1.9">${esc(n.txt)}</div></div>`).join('')||(list.length?'':`<p style="color:var(--mt)">${t('nonote')}</p>`)}`;
 };
 window.njump=function(){const y=+$('#ny').value,m=+$('#nm').value;ND=[y,m,Math.min(+$('#nd').value,jdim(y,m))];render()};
 window.nstep=n=>{ND=shiftJ(ND,n);NE=null;NDR={};render()};
 window.nsave=function(){const a=NOTES(),g=k=>$('#n_'+k).value.trim();const o={d:jstr(ND),fn:g('fn'),route:g('route'),cpt:g('cpt'),pur:g('pur'),crew:g('crew'),txt:g('txt'),ts:Date.now()};
- if(!o.txt&&!o.fn)return;if(NE){const i=a.findIndex(n=>n.id==NE);o.id=NE;o.ts=a[i].ts;a[i]=o}else{o.id=Date.now();a.push(o)}sv('notes',a);NE=null;NDR={};render()};
-window.ndel=function(id){if(confirm(t('sure'))){sv('notes',NOTES().filter(n=>n.id!=id));NE=null;render()}};
+ if(!o.txt&&!o.fn)return;const i=a.findIndex(n=>n.id==NE);if(i>=0){o.id=NE;o.ts=a[i].ts;a[i]=o}else{o.id=Date.now();a.push(o)}sv('notes',a);NE=o.id;NDR={};render();const b=document.querySelector('[onclick="nsave()"]');if(b){const x=b.textContent;b.textContent=x+' ✓';setTimeout(()=>b.textContent=x,1500)}};
+window.ndel=function(id){if(confirm(t('sure'))){sv('notes',NOTES().filter(n=>n.id!=id));NE=null;NK=null;NDR={};render()}};
 /* ---- Compass / Qibla / Prayer times ---- */
 const KAABA=[0,0,0,0,0,21.4225,39.8262];
 let CITIES=null,HD=0;
