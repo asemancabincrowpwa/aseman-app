@@ -134,3 +134,38 @@ window.askOffline=function(){if(OFFASK)return;OFFASK=true;
  const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:24px';
  d.innerHTML=`<div class="card" style="background:var(--bg2);max-width:380px"><b style="font-size:17px">${t('off1')}</b><p style="color:var(--mt);font-size:13px;line-height:1.9">${t('off2')}</p><div class="row"><button class="btn" style="flex:1" id="o_y">${t('ok')}</button><button class="btn g" style="flex:1" id="o_n">${t('skip')}</button></div></div>`;
  document.body.appendChild(d);$('#o_n').onclick=()=>d.remove();$('#o_y').onclick=()=>{d.remove();A.airplane&&A.airplane()}};
+
+/* ---------- Passenger count vs. declared number ---------- */
+window.paxPaint=function(){
+ const box=document.getElementById('pxc'),msg=document.getElementById('pxmsg');if(!box||!msg)return;
+ const want=+ld('paxexp',0),have=PX.a+PX.i,en=S.ui=='en',n=x=>en?x:String(x).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+ let c='',bg='',txt=en?'Enter the declared number to compare':'تعداد اعلام‌شده را وارد کنید تا مقایسه شود';
+ if(want>0){
+  if(have==want){c='#16a34a';bg='rgba(22,163,74,.16)';txt=en?'✅ Count matches':'✅ تعداد مطابقت دارد'}
+  else if(have>want){c='#e11d48';bg='rgba(225,29,72,.16)';txt=en?`⚠️ ${have-want} more than declared`:`⚠️ ${n(have-want)} نفر بیشتر از اعلام‌شده`}
+  else txt=en?`${want-have} remaining`:`${n(want-have)} نفر مانده`}
+ box.style.borderColor=c;box.style.background=bg;box.style.borderWidth=c?'3px':'';
+ document.getElementById('pxt').style.color=c;msg.style.color=c||'var(--mt)';msg.textContent=txt};
+window.paxExpect=function(v){sv('paxexp',+v.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').slice(0,3)||0);paxPaint()};
+window.addEventListener('load',()=>{
+ const page=PAGES.pax,show=window.paxShow;
+ window.paxShow=function(){show();paxPaint()};
+ PAGES.pax=function(){const en=S.ui=='en',v=+ld('paxexp',0)||'';
+  const field=`<div class="card" style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><b style="flex:1">${en?'Declared passengers':'📋 تعداد اعلام‌شده'}</b><input inputmode="numeric" maxlength="3" value="${v}" placeholder="—" oninput="paxExpect(this.value)" onchange="this.blur()" style="width:92px;text-align:center;font-family:inherit;font-weight:800;font-size:28px;padding:6px;border-radius:14px;border:2px solid var(--bd);background:var(--bg2);color:var(--tx)"></div>`;
+  setTimeout(paxPaint,0);
+  return page().replace('<div class="card"',field+'<div id="pxc" class="card"').replace(/(id="pxt"[^>]*>[^<]*<\/div>)/,'$1<div id="pxmsg" style="font-weight:700;font-size:15px"></div>').replace("PX={a:0,i:0,h:[]};","PX={a:0,i:0,h:[]};sv('paxexp',0);")};
+
+ /* ---------- Monthly backup reminder ---------- */
+ const exp=window.exportBackup,DAY=864e5;
+ window.exportBackup=function(){sv('bkAt',Date.now());return exp.apply(this,arguments)};
+ if(!ld('bkAt',0))sv('bkAt',Date.now());
+ setTimeout(function ask(){
+  if(Date.now()-ld('bkAt',0)<30*DAY)return;
+  if(document.getElementById('news'))return setTimeout(ask,3000);
+  const en=S.ui=='en',d=document.createElement('div');d.dir=en?'ltr':'rtl';
+  d.style.cssText='position:fixed;inset:0;z-index:75;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:14px';
+  d.innerHTML=`<div style="background:var(--bg2);color:var(--tx);border:1px solid var(--bd);border-radius:20px;padding:18px;width:100%;max-width:420px;line-height:1.9"><b>${en?'💾 Time for your monthly backup':'💾 وقت پشتیبان‌گیری ماهانه است'}</b><div style="color:var(--mt);font-size:14px">${en?'Keep a copy of your notes and settings.':'از یادداشت‌ها و تنظیمات خود یک نسخه نگه دارید.'}</div><button class="btn w" style="width:100%;margin-top:10px">${en?'Back up now':'پشتیبان بگیر'}</button><button class="btn g" style="width:100%;margin-top:8px">${en?'Remind me in a week':'هفته‌ی بعد یادآوری کن'}</button></div>`;
+  const b=d.querySelectorAll('button');
+  b[0].onclick=()=>{d.remove();exportBackup()};b[1].onclick=()=>{sv('bkAt',Date.now()-23*DAY);d.remove()};
+  document.body.appendChild(d)},5000);
+});
