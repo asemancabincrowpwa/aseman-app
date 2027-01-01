@@ -43,7 +43,7 @@ let stack=['home'];
 function apply(){
  const d=document.documentElement;d.lang=S.ui;d.dir=S.ui=='en'?'ltr':'rtl';
  let th=S.theme;if(th=='auto')th=(A.isDark?A.isDark():matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';
- d.dataset.theme=th;d.style.setProperty('--acc',S.acc);if(A.bars)A.bars(th=='dark');
+ const K=SKINS[S.skin];if(K)th=K[3];d.dataset.skin=K?S.skin:'';d.dataset.theme=th;d.style.setProperty('--acc',K?K[2]:S.acc);if(A.bars)A.bars(th=='dark');
  if(A.keepAwake)A.keepAwake(!!S.awake||stack[stack.length-1]=='pax');
 }
 window.applyTheme=apply;
@@ -171,7 +171,7 @@ function Settings(){
  const contact=(k,color,label,url)=>`<button class="contact" onclick="openLink('${url}')"><i style="background:${color}"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg></i>${label}</button>`;
  const sec=(k,ico,title,sub,body)=>`<details class="fold set" data-k="${k}" ${window.SETK==k?'open':''} ontoggle="setFold(this)"><summary><span style="font-size:20px;margin-inline-end:10px">${ico}</span><b>${title}</b><small style="display:block;color:var(--mt);font-weight:400">${sub}</small></summary>${body}</details>`;
   return hdr(t('set'))+`
-  ${sec('look','🎨',fa?'ظاهر':'Appearance',fa?'طرح، رنگ و روشن ماندن صفحه':'Theme, color, screen',`<h3 class="s">${t('theme')}</h3>${chips([['light',t('light')],['dark',t('dark')],['auto',fa?'سیستم':'System']],S.theme,'setTheme')}
+  ${sec('look','🎨',fa?'ظاهر':'Appearance',fa?'تم، طرح و رنگ':'Themes and colors',`<h3 class="s">${fa?'تم برنامه':'App theme'}</h3><div class="row" style="flex-wrap:wrap"><button class="chip ${SKINS[S.skin]?'':'on'}" onclick="setSkin('')">${fa?'اصلی':'Default'}</button>${Object.keys(SKINS).map(k=>`<button class="chip ${S.skin==k?'on':''}" onclick="setSkin('${k}')">${SKINS[k][fa?0:1]}</button>`).join('')}</div><h3 class="s">${t('theme')}</h3>${chips([['light',t('light')],['dark',t('dark')],['auto',fa?'سیستم':'System']],S.theme,'setTheme')}
 <h3 class="s">${t('color')}</h3><div class="row">${COLORS.map(c=>`<div class="sw ${S.acc==c?'on':''}" style="background:${c}" onclick="S.acc='${c}';save();render()"></div>`).join('')}</div>
 <div class="row" style="margin-top:14px"><button class="chip ${S.awake?'on':''}" onclick="S.awake=!S.awake;save();render()">${t('awake')}</button></div>`)}
   ${sec('gen','🌐',fa?'عمومی':'General',fa?'زبان و واحدها':'Language and units',`<h3 class="s">${t('lang')}</h3>${chips([['en','English'],['fa','فارسی']],S.ui,'setUi')}
@@ -194,3 +194,6 @@ window.addEventListener('load',()=>{
 window.setFold=d=>{if(d.open){window.SETK=d.dataset.k;document.querySelectorAll('details.set[open]').forEach(x=>{if(x!==d)x.open=false})}else if(window.SETK==d.dataset.k)window.SETK=null};
 window.setUpd=v=>document.body.classList.toggle('upd',!!v);
 window.addEventListener('load',()=>{document.head.insertAdjacentHTML('beforeend','<style>details.set{margin-bottom:10px}body.upd [onclick*="\'set\'"],body.upd .upbtn,body.upd details[data-k=about]>summary{position:relative}body.upd [onclick*="\'set\'"]::after,body.upd .upbtn::after,body.upd details[data-k=about]>summary::after{content:"";position:absolute;top:6px;left:6px;width:11px;height:11px;border-radius:50%;background:#ff3b30}</style>');window.A&&0;if(A.hasUpdate)setUpd(A.hasUpdate())});
+
+var SKINS={night:['🌙 کابین شب','🌙 Night cabin','#5b9dff','dark'],sunset:['🌅 غروب ابرها','🌅 Sunset','#ff9a62','dark'],gold:['✨ طلایی','✨ Gold','#d9b44a','dark'],ticket:['🛫 کارت پرواز','🛫 Boarding pass','#b23a2b','light'],cockpit:['🟢 کاکپیت','🟢 Cockpit','#1fd873','dark']};
+window.setSkin=k=>{S.skin=k;save();render()};
